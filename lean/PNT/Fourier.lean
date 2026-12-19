@@ -1,0 +1,48 @@
+/-
+Adapted from PrimeNumberTheoremAnd/Fourier.lean
+by the Prime Number Theorem and More contributors, including Alex Kontorovich
+and Terence Tao, revision c39a751132c88b6e8080b74c74023fd95b3d8be0.
+Licensed under Apache 2.0. See LICENSE and CITATION.cff.
+This standalone version selects the proof of the weak prime number theorem,
+removes blueprint metadata and adapts the source for Lean 4.34.1.
+-/
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.Fourier.FourierTransformDeriv
+import PNT.Sobolev
+
+set_option autoImplicit false
+set_option warningAsError true
+
+namespace PNT
+
+open FourierTransform Real Complex MeasureTheory Filter Topology BoundedContinuousFunction
+  SchwartzMap VectorFourier BigOperators
+
+@[local simp] theorem F_neg {f : ℝ → ℂ} {u : ℝ} : 𝓕 (fun x => -f x) u = - 𝓕 f u := by
+  simp [fourier_eq, integral_neg]
+
+@[local simp] theorem F_add {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (x : ℝ) :
+    𝓕 (fun x => f x + g x) x = 𝓕 f x + 𝓕 g x := by
+  have : Continuous fun p : ℝ × ℝ ↦ ((innerₗ ℝ) p.1) p.2 := continuous_inner
+  have := fourierIntegral_add continuous_fourierChar this hf hg
+  exact congr_fun this x
+
+@[local simp] theorem F_sub {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (x : ℝ) :
+    𝓕 (fun x => f x - g x) x = 𝓕 f x - 𝓕 g x := by
+  simpa [sub_eq_add_neg, Pi.neg_def] using F_add hf hg.neg x
+
+@[local simp] theorem F_mul {f : ℝ → ℂ} {c : ℂ} {u : ℝ} :
+    𝓕 (fun x => c * f x) u = c * 𝓕 f u := by
+  exact congr_fun (VectorFourier.fourierIntegral_const_smul 𝐞 _ _ f c) u
+
+theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
+    (1 + u ^ 2) * 𝓕 (f : ℝ → ℂ) u =
+      𝓕 (fun u : ℝ => (f u - (1 / (4 * π ^ 2)) * deriv^[2] f u : ℂ)) u := by
+  have l1 : Integrable (fun x => (((π : ℂ) ^ 2)⁻¹ * 4⁻¹) * deriv (deriv f) x) := by
+    apply Integrable.const_mul ; simpa [iteratedDeriv_succ] using f.integrable le_rfl
+  have l4 : Differentiable ℝ f := f.differentiable
+  have l5 : Differentiable ℝ (deriv f) := f.deriv.differentiable
+  simp [f.hf, l1, add_mul, Real.fourier_deriv f.hf' l5 f.hf'', Real.fourier_deriv f.hf l4 f.hf']
+  field_simp [pi_ne_zero] ; ring_nf ; simp
+
+end PNT

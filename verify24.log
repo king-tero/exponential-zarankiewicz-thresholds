@@ -1,0 +1,8 @@
+Flag identity and saving PASS on 1,514,512 parameter choices
+Circuit algebra PASS on 958,927 choices
+Circuit exponent PASS on 87,572 choices, 7,921 positive phi and 3,872 phi > psi cases
+Uniform circuit tail PASS with constant 35 for S >= 32 and prime q > 2S
+Weighted degree identity PASS on 2,997 choices
+Ramsey inequality PASS for 8 <= s <= 1000
+Ordinary base lies in (4.570338, 4.570339)
+Cubic norm control PASS over F5, multiplicity histogram {0: 492528, 1: 154194, 2: 180048, 3: 81840, 4: 31992, 5: 10416, 6: 2232}

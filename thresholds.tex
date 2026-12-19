@@ -1,0 +1,757 @@
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage{lmodern}
+\usepackage[left=27mm,right=27mm,top=24mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Smaller exponential thresholds for Zarankiewicz, Tur\'an and multicolour Ramsey numbers},
+  pdfauthor={Bernardo Quintero},
+  pdfsubject={Extremal graph theory and multicolour Ramsey numbers},
+  pdfkeywords={Zarankiewicz problem, Tur\'an numbers, Ramsey numbers, random algebraic constructions}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\AAff}{\mathbb A}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\mult}{\operatorname{mult}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\title{\bfseries Smaller exponential thresholds for Zarankiewicz, Tur\'an and multicolour Ramsey numbers}
+\author{Bernardo Quintero\\[-1pt]\small\href{mailto:bernardo.quintero@gmail.com}{bernardo.quintero@gmail.com}}
+\date{19 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We obtain the K\H{o}v\'ari--S\'os--Tur\'an order for the sided Zarankiewicz problem at balance, and the corresponding lower bound for $m\le n^a$, $a\ge1$, when $t>2^{s+O(\sqrt{as})}$. For ordinary graphs, where both orientations are forbidden, a sufficient condition is $t>\Lambda^s 2^{O(\sqrt{s})}$ with $\Lambda=4(135/16)^{1/16}<4.571$. The base comparisons are for sufficiently large $s$. We give explicit finite thresholds, including the constants $40$ and $84$ in the respective square-root errors in the binary logarithms. This reduces Bukh's sufficient exponential bases of $3$ and $9$ at balance. We construct one colouring controlling prescribed common-neighbour patterns. Applications include diagonal and off-diagonal multicolour Ramsey numbers, clique counts through $K_{s+1}$, and uniform hypergraphs. The method uses equations of several weighted degrees and a count of pairs of subspaces with small coordinatewise product. A separate lower bound shows that base two is optimal for a specified class of weighted degree certificates. All theorems, lemmas and corollaries have accompanying proofs in Lean.
+\end{abstract}
+
+\section{Results}
+
+Let $z(m,n;s,t)$ be the maximum number of ones in an $m$ by $n$ zero-one matrix with no all-one rectangle on $s$ rows and $t$ columns. Let $\ex(n,K_{s,t})$ be the maximum number of edges in an ordinary $n$-vertex graph forbidding $K_{s,t}$ in either orientation. The K\H{o}v\'ari--S\'os--Tur\'an estimate \cite{KST} gives
+\[
+ z(m,n;s,t)\le (t-1)^{1/s}m n^{1-1/s}+(s-1)n.
+\]
+How large must $t$ be to attain the power in the first term? The norm graphs of Koll\'ar, R\'onyai and Szab\'o \cite{KRS} and Alon, R\'onyai and Szab\'o \cite{ARS} led to the factorial threshold $t>(s-1)!$ at balance. Bukh \cite[Theorems 1 and 2]{Bukh} proved that exponential thresholds suffice. His ordinary bound uses $9^s s^{4s^{2/3}}$, and the sided one gives $3^{s+o(s)}$ when $m=n$. We improve both exponential bases.
+
+\begin{theorem}\label{thm:sided}
+For $s\ge2$, $a\ge1$ and
+\[
+     1\le m\le n^a,\qquad t>2^{s+40\sqrt{as}},
+\]
+one has $z(m,n;s,t)\ge (1-o(1))mn^{1-1/s}$ as $n^{1/s}\to\infty$. The error tends to zero uniformly in the indicated parameters.
+\end{theorem}
+
+For ordinary graphs define
+\begin{equation}\label{eq:base}
+ \Lambda=4(135/16)^{1/16}=4.57033835\ldots.
+\end{equation}
+
+\begin{theorem}\label{thm:ordinary}
+If $s\ge2$ and $t>\Lambda^s 2^{84\sqrt s}$, then
+\[
+       \ex(n,K_{s,t})\ge (1/2-o(1))n^{2-1/s}
+\]
+uniformly as $n^{1/s}\to\infty$. For fixed $s,t$ in this range the exponent is sharp. In particular $t>4.571^s$ suffices for all sufficiently large $s$.
+\end{theorem}
+
+The lower-order terms matter. At balance the displayed thresholds in Theorems~\ref{thm:sided} and~\ref{thm:ordinary} fall below $3^s$ and $9^s$ from $s=4676$ and $s=7383$, respectively. Indeed the two comparisons require $\sqrt{s}>40/\log_2(3/2)$ and $\sqrt{s}>84/\log_2(9/\Lambda)$. The comparison with $4.571^s$ instead requires $s>(84/\log_2(4.571/\Lambda))^2\approx 1.62\cdot10^{11}$. The actual degree products in Sections~\ref{sec:sided} and~\ref{sec:colour} give sharper sufficient bounds.
+
+The change in the thresholds is visible when $s$ varies. For example let $s\sim c\log\log n$ and $t=\lceil(\log n)^\alpha\rceil$ with $0<\alpha<1$, using natural logarithms. The respective lower bounds hold for $c<\alpha/\log 2$ and $c<\alpha/\log\Lambda$. The logarithm of the expected number of copies with disjoint labelled sides in a random graph at density $c_0n^{-1/s}$, with fixed $c_0>0$, is $(1+o(1))s\log n$ even if one divides by $s!\,t!$. In this range the most direct first-moment test is far from sufficient.
+
+The question concerns the sufficient size of the larger forbidden part. The diagonal exponent, already for $K_{4,4}$, remains open here. Also, for fixed $s$ and very large $a$, the dependence of Theorem~\ref{thm:sided} on $a$ is weak. For that direction see Conlon \cite{Conlon}, Bukh \cite{Bukh} and Chen, Liu, Yang and Ye \cite{CLYY}.
+
+\subsection{A simultaneous colouring theorem}
+A $d$-graph is a simple $d$-uniform hypergraph. For a $(d-1)$-graph $F$ with $S$ edges and no isolated vertices, write $F(t)$ for the $d$-graph obtained by adjoining each of $t$ new vertices separately to every edge of $F$. Thus for $d=2$ we obtain $K_{S,t}$. We call the new vertices the apex set.
+
+\begin{theorem}\label{thm:col}
+Fix $d\ge2$. For every $S\ge2$ the explicit integer of Section~\ref{sec:colour} satisfies
+\[
+              4^S\le L=L_d(S)\le \Lambda^S 2^{C_d\sqrt S},\qquad C_2=84,
+\]
+and has the following property. As a prime $q\to\infty$ there exists a colouring of the $d$-sets of a set of size $(1+o(1))q^S$ with colours in $[q]$ such that, for every list $E_1,\ldots,E_S$ of distinct $(d-1)$-sets and every list of colours $\gamma_1,\ldots,\gamma_S$, at most $L$ vertices $v$ outside their union satisfy
+\begin{equation}\label{eq:pattern}
+           \chi(E_i\cup\{v\})=\gamma_i\qquad(1\le i\le S).
+\end{equation}
+The size estimate is uniform for varying $S$. The sets $E_i$ may intersect arbitrarily.
+\end{theorem}
+
+We can fix a common constant $C_d$ in Theorem~\ref{thm:col} and the applications below. Let $R_K^{(d)}(H)$ be the diagonal $K$-colour Ramsey number. For graphs we write $r_K(H;K_n)$ for the Ramsey number with $K$ colours targeting $H$ and one further colour targeting $K_n$. Let $\ex(n,J,H)$ be the maximum number of unlabelled, possibly non-induced copies of $J$ in an $H$-free $d$-graph on $n$ vertices.
+
+\begin{corollary}\label{cor:apps}
+Fix $d,S,F$ as above with $S\ge2$, and use $L=L_d(S)$.
+\begin{enumerate}
+\item For fixed positive integers $h,t$ with $t>h^S L$,
+\[
+ \ex(n,F(t))\ge (h/d!-o(1))n^{d-1/S},\qquad
+ R_K^{(d)}(F(t))\ge (1-o(1))(hK)^S,
+\]
+as $n\to\infty$ and $K\to\infty$, respectively.
+\item If $t>L$ and $J$ is a fixed $d$-graph with $v$ vertices and $e\le S^2$ edges, then
+\[
+ \ex(n,J,F(t))\ge
+       \left(\frac{1}{|\Aut J|}-o(1)\right)n^{v-e/S}.
+\]
+In particular, for $s\ge2$, $2\le m\le s+1$ and $t>L_2(s)$,
+\[
+ \ex(n,K_m,K_{s,t})=\Theta_{m,s,t}\big(n^{m-\binom m2/s}\big).
+\]
+\item For fixed $s\ge2$, $K\ge3$ and $t>L_2(s)$,
+\[
+ r_K(K_{s,t};K_n)=\Theta_{s,t,K}\big((n/\log n)^s\big).
+\]
+\end{enumerate}
+\end{corollary}
+
+There is no partiteness hypothesis on $F$ in the first two conclusions. If $F$ is not $(d-1)$-partite, then $F(t)$ is not $d$-partite, since one apex rules out its own colour on the entire base. In that case a complete balanced $d$-partite host already gives $\ex(n,F(t))=\Theta_d(n^d)$.
+
+Chen, Liu, Yang and Ye \cite[Theorems 1.3, 1.5, 1.7, 1.11 and 1.13]{CLYY} extended the random algebraic method to these problems. In the graph case their Corollaries 1.9 and 1.12 give base $27$ for clique counts and diagonal multicolour Ramsey numbers, with an additional restriction on $m$ for clique counts. Their off-diagonal result uses base $9$. We lower all three bases to $\Lambda$ and allow the whole clique range above. The power laws themselves for sufficiently large $t$ have predecessors discussed in \cite{CLYY}. In particular the acknowledgements in \cite{CLYY} credit Jie Ma and Boris Bukh with posing and resolving the problem of their Corollary~1.12. For mixed Ramsey numbers with rational exponents and more general rooted bipartite graphs, see Yang \cite[Theorem~1.1]{Yang}.
+
+\subsection{Method}
+As in Bukh's construction, the vertices are cut from an enlarged affine space by random equations. We keep degree two on most coordinates. First we expose leading terms. A bound on the dimension of their common cone forces the components left to cut to project onto many independent coordinates of a small block. There we can use higher degrees at a small cost in weighted B\'ezout.
+
+In the symmetric problem we count minimal dependencies of point evaluations using two nested subspaces. Quadratics force a bilinear form to vanish on the larger one and cubics force a trilinear identity on the smaller one. A rank estimate for coordinatewise products then allows some auxiliary equations of lower weighted degree. Finally we use a symmetric tensor, paying explicitly for the correlations.
+
+Section~\ref{sec:cut} gives the intersection estimate and Section~\ref{sec:sided} the sided result. Sections~\ref{sec:flag}--\ref{sec:clean} treat evaluation ranks. Sections~\ref{sec:colour}--\ref{sec:off} give the colouring and applications. Section~\ref{sec:limit} proves a limitation of the method.
+
+\section{Random intersections of several weights}\label{sec:cut}
+
+All geometric statements are over an algebraic closure of the coefficient field. A hypersurface cut on an irreducible affine variety gives the empty set, the whole variety or a pure codimension-one section. In a proper cut the sum of component degrees is at most the old degree times the degree of the equation, by B\'ezout \cite[Theorem 1.1]{LR}. Components contained entirely in a hypersurface may be retained with their old degrees. A variety of dimension $j$ has $j$ algebraically independent coordinate functions on a component of dimension $j$.
+
+By geometric rank we mean the dimension of the image of the restriction map after extending scalars to the algebraic closure. In particular, the probability that a fresh uniform polynomial from a given $\FF_q$-space contains a specified geometric component is at most $q^{-r}$ when the geometric rank of restrictions is at least $r$. Fix the coefficients outside $r$ independent columns of the restriction map. There is at most one choice for the remaining coefficients, also for an affine translate of the sampling space.
+
+\begin{lemma}\label{lem:tangent}
+Over an algebraically closed field, let a finite union of irreducible affine cones with vertex at the origin span a space of dimension $j$. If each cone has dimension at least $u$, the restrictions of homogeneous quadratics to the union have rank at least $(u+1)j/2$.
+\end{lemma}
+\begin{proof}
+Choose a basis $e_1,\ldots,e_j$ in the union. Vanishing forces the diagonal coefficients to be zero. At $e_i$ the differential must annihilate the tangent space to a component containing $e_i$. This space contains the radial line and has dimension at least $u$. Thus we have at least $u-1$ independent linear conditions on the off-diagonal coefficients indexed by pairs containing $i$. Put each system separately in echelon form using the same ordering of all pairs. A leading variable can belong to at most two such systems. Taking one row for each distinct leading variable yields at least $j(u-1)/2$ independent conditions in addition to the $j$ diagonal ones.
+\end{proof}
+
+\subsection{The spaces of equations}
+We work in characteristic at least five. Let $S\ge2$ and $T\ge S^2$ be integers. Write $R$ for the number of $z$ coordinates below. Set
+\[
+ u=\left\lceil\sqrt{6T/S}\right\rceil,\qquad
+ v=\left\lceil(24T)^{1/4}\right\rceil,\qquad
+ \kappa=\begin{cases}u & R=0,\\ 2u & R>0,\end{cases}
+ \qquad w=\kappa+v.
+\]
+For $1\le i\le w$ set
+\[
+ \delta_i=\min\{j\ge4:\ \tbinom{i+j}{i}\ge T\}.
+\]
+
+Since $T\ge S^2$, we have $T^{1/4}\le\sqrt{T/S}$, hence $w=O(\sqrt{T/S})$. We use the explicit estimate
+\begin{equation}\label{eq:terminal}
+ \sum_{i=1}^w \log_2\delta_i\le 2w+3v+2\log_2 T=O(\sqrt{T/S}).
+\end{equation}
+For $i\le3$, $\delta_i\le4T^{1/i}$ by $\binom{i+j}{i}\ge j^i/i!$. For $4\le i\le v$ we have $\delta_i\le9v/i$. Indeed for $i,j\ge4$, Vandermonde's identity gives $\binom{i+j}{i}\ge\binom i4\binom j4\ge(ij/16)^4$, so take $j=\lceil16 T^{1/4}/i\rceil$. Here $j\ge4$ since $v\le4T^{1/4}$, and $ij\le16T^{1/4}+v\le9v$ since $16/24^{1/4}<8$. For $i\ge v$, $\delta_i=4$. Thus $\prod_i(\delta_i/4)\le T^2(9v/4)^v/v!\le T^2(9e/4)^v\le T^2 8^v$, as claimed.
+
+Use blocks of affine coordinates
+\[
+ y\in\AAff^B,\quad z\in\AAff^R,\quad e\in\AAff^w,\quad x=(z,e),
+ \qquad M=B+R,\quad b=M+w.
+\]
+Let $P$ be the number of auxiliary equations of lower weighted degree. Assume
+\begin{equation}\label{eq:sizes}
+ 0\le P\le R,\qquad B-P\ge S,\qquad 2M^2\le T,\qquad N=M-P .
+\end{equation}
+We allow $P=R=0$. In particular $M\ge S$ and $T\ge 2S^2$. All polynomial spaces use independent uniform coefficients on their distinct monomials. Take
+\begin{align*}
+ \cH &=\{\text{polynomials of total degree at most two in all variables}\}\\
+ &\hspace{9mm}+\{\text{cubics in }x\}+\{\text{quartics in }e\},\\
+ \cC &=\big\{Q(x)+\textstyle\sum_{i=1}^B y_i A_i(x):
+                       \deg Q\le2,\ \deg A_i\le1\big\}.
+\end{align*}
+Here cubics and quartics in the additional summands may be taken homogeneous. When $e$ is fixed give $y,z$ weights $3,2$ respectively. The parts of assigned weight five in the $\cC$ equations are bilinear forms in $y,z$.
+
+\begin{lemma}\label{lem:cuts}
+Fix $P$ equations from $\cC$ whose weight-five parts have common cone of dimension $N$ in the $y,z$ variables. Add $N$ independent uniform equations from $\cH$ followed by $w$ independent uniform polynomials in all variables of respective total degrees at most $\delta_w,\ldots,\delta_1$. Except with probability at most
+\begin{equation}\label{eq:fail}
+      q^{-2T}+b4^b\Big(\prod_{i=1}^w\delta_i\Big)q^{-T},
+\end{equation}
+the common affine zero set is finite, possibly empty. Whenever finite it contains at most
+\begin{equation}\label{eq:width}
+       2^b(3/2)^R(5/6)^P\prod_{i=1}^w\delta_i
+\end{equation}
+distinct geometric points. If the first $P$ equations are drawn independently and uniformly, their required cone condition fails with probability at most $P2^P q^{-(B-P+1)}$.
+\end{lemma}
+\begin{proof}
+For the last statement consider the first bilinear part failing to cut properly. Each component before this cut has dimension at least $M-P+1>B$. Thus some $z$ coordinate is nonzero on it and its projection to the $y$ block has dimension at least $B-P+1$. Multiplying independent $y$ coordinates by that $z$ coordinate gives the required rank. At most $2^P$ components occur at any step.
+
+\paragraph{The leading cone.}
+With the $P$ equations fixed as in the lemma, expose only the weight-six parts in $y,z$ of the next $N$ equations. These are independent
+\[
+                    Q_i(y)+C_i(z),
+\]
+where $Q_i,C_i$ are independent uniform homogeneous quadratics and cubics. If $R=0$ take $C_i=0$. We first show that the cone cut out by all $P+N$ leading forms has dimension less than $\kappa$ except with probability at most $q^{-2T}$.
+
+Each component of any prefix is stable under $(y,z)\mapsto(\lambda^3y,\lambda^2z)$ for $\lambda\ne0$. Indeed the image closure of the component times the multiplicative group is irreducible and contains the component. Both projected closures are therefore ordinary cones. A final component of dimension at least $\kappa$ must project in dimension at least $u$ to one of the two blocks, necessarily the $y$ block if $R=0$.
+
+Trace the component backwards through the successive intersections, choosing a containing component at each earlier step. At each step the dimension along this chain either drops by one or the new equation contains the entire preceding component. This follows by maximality of the chosen component after the cut. To estimate the probability of many containments, prescribe their step indices. At each prescribed index condition only on the earlier equations and take a union over their current components with the required properties. At most $3^M$ components occur. More precisely, let $\mathcal A_i$ denote the corresponding containment event at step $i$. It depends only on the first $i$ random forms. A component is eligible if its $z$-projection has dimension at least $u$ in the first case below. In the second case we work inside $W\times\AAff^R$ and require a $y$-projection of dimension at least $u$ whose Frobenius orbit spans the prescribed $W$. If each eligible component requires rank at least $r$, the conditional probability given the past is at most $\min(1,3^M q^{-r})$. Iterating conditional expectation at the indices in $I$ from last to first gives
+\[
+ \Prob\Big(\bigcap_{i\in I} \mathcal A_i\Big)\le 3^{M^2}q^{-r|I|},
+\]
+since $|I|\le N\le M$. There are at most $2^M$ choices of $I$.
+
+If the $z$-projection has dimension at least $u$, at least $2u$ containments occur since the initial cone has dimension $N$. Choose $|I|=2u$ such steps. Each preceding component still has projection dimension at least $u$. Algebraically independent coordinates give cubic rank at least $\binom{u+2}3$. The probability in this case is at most
+\[
+             2^M 3^{M^2}q^{-2u\binom{u+2}{3}}.
+\]
+
+Otherwise the $y$-projection has dimension at least $u$. Let $W$ be the linear span of all Frobenius conjugates of its closure and $j=\dim W$. This is a rational space, as seen from a reduced echelon basis. For each $u\le j\le B$ there are at most $4q^{j(B-j)}$ possibilities, by the Gaussian binomial formula.
+
+Fix such a $W$ and restrict all equations to $W\times\AAff^R$. The final component remains a component by maximality. Inside this product the same B\'ezout bound and stability under $(y,z)\mapsto(\lambda^3y,\lambda^2z)$ apply again. The initial cone there has dimension at most $\min(N,j+R)$ by the unrestricted initial dimension $N$. Thus at least
+\[
+     F=\kappa+\max(0,B-P-j)
+\]
+containments occur. Choose $|I|=F$ such steps. Each preceding component on this chain still has projected orbit spanning $W$, with projection dimension at least $u$. A rational equation containing it vanishes on its entire orbit. From $Q_i$ alone, Lemma~\ref{lem:tangent} gives at least $(u+1)j/2$ independent conditions, also when $C_i$ is fixed first. Since $Fj\ge (B-P)u\ge Su$, the probability in this case is at most
+\[
+         4B\,2^M3^{M^2}q^{B^2/4-Su(u+1)/2}.
+\]
+For the inequality on $Fj$, if $j<B-P$ use $(j-u)(B-P-j)\ge0$ and otherwise use $F\ge \kappa\ge u$. We used $j(B-j)\le B^2/4$. Both negative exponents have magnitude at least $3T$ before the subspace count, since $Su^2/2\ge3T$ and $u^4/3\ge12T$ by $T\ge S^2$. The two estimates sum to at most $q^{-2T}$ because
+\[
+ (1+4B)2^M3^{M^2}q^{B^2/4}\le q^{2M^2}\le q^T .
+\]
+Here $M\ge2$, so $(1+4M)2^M\le 5^{M^2}$, and $3^4<5^3$.
+
+\paragraph{The remaining coefficients.}
+Assume the leading cone has dimension less than $\kappa$. Each component of the cone after the first $P$ and any $j$ of the $N$ main equations in sequence contains the origin. Hence its dimension is at most $N-j+\kappa-1$, since the remaining $N-j$ cuts lower dimension by at most one each. For \emph{every} fixed $e$, the corresponding affine fibre in $y,z$ satisfies the same upper bound.
+
+To see the fibre bound, substitute third powers for $y$ and squares for $z$. This finite surjective map preserves dimensions of inverse images. Homogenize the resulting equations to the assigned degrees five and six. Their restrictions at infinity are the pulled-back leading forms, including zero when a degree drops. The projective closure of a positive-dimensional affine component meets infinity in dimension one less, there lying in the projectivization of the pulled-back leading cone. The same argument applied just to the $P$ equations gives affine dimension at most $N+w$ before the main cuts.
+
+Every nonempty component after $P+j$ affine equations has dimension at least $b-P-j$ by the height theorem. Its projection to $e$ therefore has dimension at least $w-\kappa+1=v+1$. When $j<N$, the fresh pure $e$ coefficients of degrees through four in the next equation still give rank at least $\binom{v+5}{4}\ge T$. Before the terminal cut of degree $\delta_i$ every component has dimension at least $i$, giving rank at least $\binom{i+\delta_i}{i}\ge T$ for that cut. The total number of components at any step is at most $4^b\prod_i\delta_i$. This gives the second term in \eqref{eq:fail} by a union bound. Without a containment these $N+w$ cuts give a finite or empty set.
+
+\paragraph{Counting the solutions.}
+If the common zero set is finite, replace each coordinate by a power of a new variable plus a constant avoiding all its solution values. Use exponents $6,4,3$ on $y,z,e$ respectively, working over the algebraic closure. Since the characteristic is at least five, all three power maps are separable and the shifts ensure that every solution avoids their branch values. Each solution lifts to exactly $6^B4^R3^w$ distinct points. The degrees in the three groups of equations are at most $10,12,6\delta_i$. B\'ezout gives the bound
+\[
+       \frac{10^P12^{M-P}6^w\prod_i\delta_i}{6^B4^R3^w}
+       =2^b(3/2)^R(5/6)^P\prod_i\delta_i ,
+\]
+as required.
+\end{proof}
+
+\section{The sided construction}\label{sec:sided}
+\begin{proof}[Proof of Theorem~\ref{thm:sided}]
+Take $S=s$, $T=\lceil 2as^2\rceil$, $P=R=0$, $B=s$. Use the least prime $q\ge\max(5,n^{1/s})$, so $q\sim n^{1/s}$ by the prime number theorem. Let the columns be the $\FF_q$-points satisfying the $w$ terminal equations of Lemma~\ref{lem:cuts}. Independently draw $m$ uniform polynomials from $\cH$, one per row. Join a row to a column when that polynomial vanishes there.
+
+Each $s$-tuple of distinct rows gives exactly the system of Lemma~\ref{lem:cuts}. There are at most $m^s\le q^{as^2}$ tuples. By \eqref{eq:terminal} and \eqref{eq:fail} the probability that some system has positive dimension is at most
+\[
+       q^{as^2}\big(q^{-2T}+2^{O(s+\sqrt{as})}q^{-T}\big)=o(1).
+\]
+The constants are absolute, and the bound tends to zero uniformly as $q\to\infty$. On success, the number of common columns for every tuple is at most
+\[
+ L_{\rm side}=2^{s+w}\prod_i\delta_i\le 2^{s+40\sqrt{as}} .
+\]
+Indeed $w=u+v$. With $\xi =\sqrt{as}\ge\sqrt2$ we have $T\le (9/4)as^2\le (9/4)\xi ^4$. By \eqref{eq:terminal} the excess in the binary logarithm is at most
+\[
+ 3u+6v+2\log_2 T
+ \le 28\xi +9+2\log_2(9/4)+8\log_2 \xi \le40\xi .
+\]
+The final inequality holds at $\sqrt2$ and follows thereafter by differentiation.
+
+Each space of terminal polynomials contains constants and linear forms. Thus its evaluations at two distinct points are independent and uniform. The column count has mean $q^s$ and variance at most $q^s$. Conditional on the columns, the edge count has mean $m$ times their number divided by $q$, with variance at most that mean by the same argument. Both estimates concentrate with relative error $o(1)$, even for $m=1$, since $s\ge2$.
+
+Keep the $n$ heaviest columns if there are more than $n$, or pad with zero columns if there are fewer. Since $q^s\ge n$ this yields at least $(1-o(1))mn/q$ edges. This argument does not require $q^s/n$ to tend to one.
+\end{proof}
+
+\begin{corollary}\label{cor:sidedhyper}
+Let $F$ be a $(d-1)$-partite $(d-1)$-graph with $S\ge2$ edges and part sizes $s_i$. Give the host parts sizes $n_1,\ldots,n_{d-1},n$. Suppose $a\ge1$ and $\prod_{i<d} n_i^{s_i}\le n^{aS}$. For $t>2^{S+40\sqrt{aS}}$ there is a $d$-partite $d$-graph with at least
+\[
+            (1-o(1))n^{1-1/S}\prod_{i<d} n_i
+\]
+edges avoiding every part-respecting copy of $F(t)$ with apex set in the last part, as $n^{1/S}\to\infty$.
+\end{corollary}
+\begin{proof}
+Assign an independent row polynomial to each tuple in the product of the first $d-1$ host parts. We require part $i$ to map into host part $i$. Each copy of $F$ uses $S$ distinct row indices, hence $S$ independent draws, and the number of candidate assignments is at most $n^{aS}$. The same proof applies.
+\end{proof}
+
+For complete partite bases this improves the base three in the balanced sided setting. Mubayi \cite{Mubayi} obtained the power up to an $o(1)$ loss in the exponent. Chen, Liu, Yang and Ye \cite[Corollary 1.6(i)]{CLYY} removed that loss. For unbalanced hosts see also Gao, Hou, Huang and Wang \cite{GHHW}.
+
+\section{Counting pairs of subspaces}\label{sec:flag}
+
+We now turn to the symmetric problem. We work over $\FF_q$ with $q>\max(4,2l)$ and odd characteristic. The notation for vectors and dimensions is local to this count. All implicit constants in this section are absolute. Write $UV$ for the span of the coordinatewise products of vectors in subspaces $U,V\le\FF_q^l$, and $U^2=UU$. We say that a space can be specified at cost $c$ if a list of at most $q^c$ possibilities suffices.
+
+\begin{lemma}\label{lem:compress}
+For every $U,V\le\FF_q^l$ there is a space $N$ specifiable at cost $O(l^{3/2})$, from a list depending only on $l,q$, such that
+\[
+      U_0 V_0\subseteq N\subseteq UV
+\]
+for subspaces $U_0\le U$, $V_0\le V$ of codimension $O(\sqrt l)$ in their respective spaces. If $U=V$ one may take $U_0=V_0$.
+\end{lemma}
+\begin{proof}
+For each $a\in\FF_q^l$ consider the bilinear form on $U\times V$ given by
+$B_a(x,y)=\sum_i a_i x_i y_i$. Put $p=\lceil \sqrt{l+2}\rceil$. Draw $p$ independent uniform vectors of $U$ and independently $p$ of $V$. For a fixed form of rank $\rho\ge2p$, the images of the first group modulo the left kernel have span of dimension $j$ with probability at most
+$4q^{-(p-j)(\rho-j)}$, by a union bound over $j$-spaces. Conditional on that span, the second group is orthogonal to it with probability $q^{-pj}$. Since
+\[
+ (p-j)(\rho-j)+pj=p^2+(p-j)(\rho-p-j)\ge p^2,
+\]
+the probability that some such form vanishes on the two samples is at most $4(p+1)q^{l-p^2}<1$. Indeed $p^2\ge l+2$ and $4(p+1)<q^2$. Fix successful samples. Take $N$ spanned by the products across the samples, which can be recorded with $2pl$ field elements.
+
+Among the forms with $a$ annihilating $N$ in the ordinary dot product choose one $B_0$ of maximum rank $r<2p$. Put $U_0,V_0$ equal to its left and right kernels. Every form $B$ in that linear space vanishes on $U_0\times V_0$. Indeed, in bases adapted to the kernels, border the invertible $r$ by $r$ block of $B_0$ by one kernel row and one kernel column. In the corresponding minor of $B_0+tB$, the linear coefficient is the invertible determinant times the entry of $B$ on this pair. The minor vanishes for every $t\in\FF_q$ and has degree at most $r+1\le l+1<q$, so that entry is zero. This also holds for $r=0$. Duality now gives $U_0V_0\subseteq N$. For equal spaces all forms are symmetric, so the kernels agree.
+\end{proof}
+
+Fix nonzero weights $a_i$ and take orthogonals from now on for the form $\sum a_i x_i y_i$. Write $D_0=l/2$, allowing half-integers. We count flags
+\begin{equation}\label{eq:flag}
+ \mathbf1\in U\subseteq V\subseteq V^\perp,\qquad U^2\subseteq U^\perp .
+\end{equation}
+The second condition means that $\sum a_i x_i y_i z_i$ vanishes for all $x,y,z\in U$. We need a count that retains how far $UV$ falls short of the whole space. Put
+\[
+ k=\dim U,\quad c=\dim V,\quad \epsilon=D_0-c,\quad A=D_0-k,\quad
+ Z=(UV)^\perp,\quad \Delta=\dim Z.
+\]
+In particular $0\le\epsilon\le A$ and $\Delta\le D_0+\epsilon$ since $\mathbf1\in U$.
+
+\begin{lemma}\label{lem:flag}
+For $l\ge4$ the number of flags \eqref{eq:flag} for fixed $k,c,\Delta$ is at most
+\begin{equation}\label{eq:flagsave}
+ q^{\,kA+A^2/2+3D_0\epsilon-
+       \displaystyle\frac{(\Delta-3\epsilon)_+}{2D_0} A\min(k,A)
+       +O(l^{3/2})},
+ \qquad r_+=\max(r,0).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We record a support estimate first. Suppose that a subspace of $U$ of codimension $O(\sqrt l)$ is supported on at most $l-H$ coordinates. Fix a $z$-space $M_0$ and prescribe $j=\dim(U\cap M_0)$. The number of $U$ satisfying the cubic condition with these data is at most
+\begin{equation}\label{eq:support}
+ q^{\,k(D_0-k)-kH/2-j(D_0-k-H/2-z+j)+O(l^{3/2})}.
+\end{equation}
+Choose a support $I$ of size at most $l-H$ for this subspace, in at most $2^l$ ways. On that support apply Lemma~\ref{lem:compress} with equal factors to the indicated subspace. We obtain a space $U'$ of dimension $k'=k-O(\sqrt l)$ with $(U')^2\subseteq N_0\subseteq U^2$ at the stated cost for $N_0$. Choose $u\in U'$ nonzero at every position in its support, meaning the union of the supports of $U'$. This is possible since $q>l$, and the zero space causes no problem. Record $u$ as well.
+
+Put $I'=\operatorname{supp}u\subseteq I$. We have $N_0\subseteq\FF_q^I$, with vectors extended by zero outside $I$. The space $U'$ lies in the fixed space of vectors $x$ supported on $I'$ with $ux\in N_0$ and $x\perp N_0$. Multiplication by $u$ is injective on $\FF_q^{I'}$. The fixed space also lies in $\FF_q^I\cap N_0^\perp$, so its dimension is at most
+\[
+            \min(\dim N_0,|I|-\dim N_0)\le D_0-H/2.
+\]
+Put $j'=\dim(U'\cap M_0)=j-O(\sqrt l)$. Choose a $j'$-space in $M_0$ and a $k'$-space in the fixed space containing it. The exponent in this count is at most
+\[
+       j'(z-j')+(k'-j')(D_0-H/2-k')+O(1).
+\]
+Replacing $k',j'$ by $k,j$ and adding back $O(\sqrt l)$ basis vectors costs $O(l^{3/2})$ in the exponent. This gives \eqref{eq:support}. In particular, taking $H=z=0$ gives the bound $q^{k(D_0-k)+O(l^{3/2})}$ for the cubic condition alone.
+
+Next apply Lemma~\ref{lem:compress} to $U,Z$ to obtain
+\[
+ U_1 Z_1\subseteq N_1\subseteq UZ\subseteq V^\perp ,
+\]
+where the last inclusion follows from the definition of $Z$. Write $H_0$ for the number of coordinates outside the support of $U_1$. Multiplying $Z_1$ by a vector nonzero throughout that support gives $\dim N_1\ge\Delta-H_0-(2p-1)$.
+
+Put $H=\min(H_0,\max(0,\lfloor\Delta-\epsilon\rfloor))$. In $N_1$ choose, by a fixed rule, a space of dimension
+\[
+        z_0=\max(0,\lfloor\Delta-\epsilon-H-C_0\sqrt l\rfloor)
+\]
+with $C_0=4$. If $H=H_0$ then $C_0\sqrt l\ge \operatorname{codim}_Z Z_1$ by the compression proof ($\operatorname{codim}_Z Z_1\le 2p-1\le4\sqrt l$, since $p\le2\sqrt l$), so $z_0\le\dim N_1$. If $H<H_0$ then $z_0=0$. We have $H+z_0\le D_0$. Intersect this space with $V$ to obtain $M_0$ of dimension $z\ge z_0-2\epsilon$, since $\dim(V^\perp/V)=2\epsilon$. Specifying $M_0$ inside the chosen space costs at most $2D_0\epsilon+O(1)$ by the Gaussian binomial bound. As $U+M_0\subseteq V$, for $j=\dim(M_0\cap U)$ we have
+\begin{equation}\label{eq:region}
+ H+z\le D_0,\quad 0\le j\le\min(k,z),\quad z-j\le A-\epsilon,\quad
+ \Delta\le H+z+3\epsilon+4\sqrt l+1.
+\end{equation}
+The possible discrete parameters have only polynomially many values.
+
+Count $U$ by \eqref{eq:support}. Given $U$, the sum $M_0+U$ must be totally isotropic. In its orthogonal quotient, a nondegenerate space of dimension $2(A-z+j)$, the extension to $V$ is a totally isotropic subspace of dimension $A-z+j-\epsilon$. In a nondegenerate symmetric space of dimension $m$ the number of totally isotropic $i$-spaces is at most
+\[
+        2^{i+2}q^{im-3i^2/2-i/2}.
+\]
+Indeed after choosing $a<i$ independent orthogonal isotropic vectors, their orthogonal space has dimension $m-a$ and radical of dimension $a<m-a$. Its quadratic form is nonzero in odd characteristic, so at most $2q^{m-a-1}$ choices remain. Multiply and divide by at least $q^{i^2}/4$ ordered bases.
+
+The exponent for extending to $V$ is therefore at most
+$(A-z+j)^2/2+D_0\epsilon+O(l)$. Including the specification of $M_0$ and \eqref{eq:support}, the total exponent is bounded by
+\[
+ kA+A^2/2+3D_0\epsilon-J+O(l^{3/2}),\qquad
+ J=(k-j)H/2+zA-z^2/2+j^2/2.
+\]
+We claim
+\begin{equation}\label{eq:save}
+          J\ge \frac{H+z}{2D_0}\,A\min(k,A).
+\end{equation}
+Put $r=z-j$, $a=k-j$. Then $0\le r\le A$ and
+$J=aH/2+j(A-r)+r(A-r/2)$. By linearity in $H$ it suffices to check $H=0$ and $H=D_0-j-r$. For $H=0$ the difference in \eqref{eq:save} is concave in $r$ on $[0,A]$. The endpoint values of $J$ are $jA$ and $A^2/2$, both sufficient since $j+A\le D_0$. At the other endpoint for $H$ put $v=A-r$. Then
+\[
+          2J=a^2+av+2jv+A^2-v^2.
+\]
+This is concave on $[0,A]$. Its endpoint values $a^2+A^2$ and $a^2+aA+2jA$ are at least $A\min(k,A)$. This proves \eqref{eq:save}. In using \eqref{eq:region}, note that $J\ge0$ and $A\min(k,A)/(2D_0)\le D_0/8$, so an error of $O(\sqrt l)$ costs only $O(l^{3/2})$ in the exponent.
+
+\paragraph{Explicit error.}
+For $l\ge100$ the error in \eqref{eq:flagsave} can be taken to be $9.6l^{3/2}$. Indeed $p\le1.1\sqrt l$ since $p=11$ for $100\le l\le119$ and $p\le\sqrt{l+1}+1\le1.1\sqrt l$ for $l\ge120$, so the two compression records cost at most $4pl$ and $\nu=k-k'\le 4p-2$ by adding the two codimensions. The change in the support count on replacing the primed dimensions is at most $k\nu$. To see this, $0\le j-j'\le \nu$ and $D_0-H/2\ge k'$, so
+\begin{align*}
+ j'(z-j')-j(z-j)&\le j'\nu,\\
+ (k'-j')(D_0-H/2-k')-(k-j)(D_0-H/2-k)&\le(k-j)\nu .
+\end{align*}
+Count extensions $U$ of $U'$ in the quotient by $U'$. There are at most $4q^{(l-k)\nu}$ possibilities. Thus these extensions and the change of dimensions together cost at most $l\nu$ plus the Gaussian factor. Including both compression records gives at most $8pl\le8.8l^{3/2}$ before constant factors. The loss from \eqref{eq:region} is at most $(4\sqrt l+1)D_0/8$. The remaining factors are bounded by
+\[
+ 2^l q^l(l+1)^5 4^4\,2^{l/2+2}\le q^{1.28l},
+\]
+allowing the support, $u$, the five integers $H,z,j,k',j'$, four Gaussian factors and the isotropic extension. Here $\log_2(l+1)\le0.07l$ for $l\ge100$, so the factors apart from $q^l$ cost at most $1.95l$ bits, and $\log_2 q>7$. These bounds suffice since $8.8+(4+0.1)/16+0.128<9.6$. For $4\le l<100$ an error of $l^2/2+2$ suffices by the crude bound $q^{l^2/2+2}$ for two arbitrary subspaces of prescribed dimensions. Indeed the main exponent in \eqref{eq:flagsave} is nonnegative since $(\Delta-3\epsilon)_+\le D_0$ and $\min(k,A)\le A$.
+\end{proof}
+
+\section{A vertex set with independent evaluations}\label{sec:clean}
+
+Let $d\ge2$ be fixed and $q>2S$ prime. For this construction use $\kappa=2u$ and take
+\begin{equation}\label{eq:params}
+ \begin{split}
+ &T=(8d-4)S^2,\qquad P=\lceil S/16\rceil,\qquad R=\lceil S/4\rceil,\\
+ &L_0=R+w,\qquad D=S+P+w,\qquad b=S+D,\qquad B=b-L_0,
+ \end{split}
+\end{equation}
+where $w,\delta_i$ are from Section~\ref{sec:cut}. Use this construction for
+\[
+                      S\ge32,\qquad w\le4S.
+\]
+These conditions hold for all sufficiently large $S$ at fixed $d$, and for every $S\ge32$ when $d=2$ since then $w\le22\sqrt S+3$. The other cases will be treated separately. We have $M=2S+P$, $B=2S+P-R$, $b\le7S$ and $D-P-w=S$. In particular $M=2S+\lceil S/16\rceil\le 2.1S$, whence $2M^2\le T$. Thus \eqref{eq:sizes} holds and the $x$ block has $L_0$ coordinates. Crucially $w\ge21\sqrt S$ since $T\ge12S^2$. The $D$ independent uniform equations defining $X\subseteq\FF_q^b$ are grouped below.
+\[
+ \begin{array}{c|c}
+ \text{number}&\text{polynomial space}\\ \hline
+ P&\cC\\
+ D-P-w&\cH\\
+ w&\text{all polynomials through degree }\delta_i,\quad w\ge i\ge1 .
+ \end{array}
+\]
+The two-point argument of Section~\ref{sec:sided} gives $\EE|X|=q^S$ and variance at most $q^S$.
+
+\begin{lemma}\label{lem:clean}
+With probability $1-o(1)$, $X$ has a subset $X'$ of size $(1+o(1))q^S$ such that the evaluations at any set of at most $S$ distinct points are independent on $\cH$. This holds uniformly as $q\to\infty$ for the indicated $S$.
+\end{lemma}
+
+\begin{proof}
+Count ordered tuples of distinct ambient points that give a minimal linear dependence on $\cH$. Their length $l$ is at least four, since products of two affine linear forms interpolate at any three distinct points. Fix $4\le l\le S$ and the coefficients $a_i$ of the dependence, nonzero by minimality. Their choice up to scaling costs at most $l-1$.
+
+Place the points as columns, with an extra first row of ones. Let $U$ be the span of the row of ones and the $x$ rows, and $V$ the span of all rows. The quadratics and the $x$ cubics give exactly the conditions \eqref{eq:flag} needed for the count. Additional quartic conditions can be dropped here. For these flags $k\le L_0+1$. Once $U,V$ are fixed the coordinates cost at most $L_0 k+(b-L_0)c$. On this tuple the evaluation rank of $\cC$ is $\dim(UV)=l-\Delta$, since its monomials give precisely the products of the two row spaces. As $V$ is totally isotropic, $\mathbf1\in Z$ and $\Delta\ge1$. The other $D-P$ equations have evaluation rank at least $l-1$ by minimality. All their spaces contain $\cH$, including the terminal spaces since $\delta_i\ge4$. The probability of containing the tuple is at most
+\[
+                       q^{-D(l-1)+P(\Delta-1)} .
+\]
+Write $\eta_l=l^2/2+2$ for $4\le l<100$ and $\eta_l=9.6l^{3/2}$ for $l\ge100$, as in Lemma~\ref{lem:flag}. For each choice of dimensions the base-$q$ logarithm of the expected count divided by $q^S$ is at most
+\begin{equation}\label{eq:tuple}
+\begin{split}
+ &-(D-S)(D_0-1)+\phi+P(\Delta-1)\\
+ &\qquad-\frac{(\Delta-3\epsilon)_+}{D_0}\,\psi
+           -(b-L_0-3D_0)\epsilon+\eta_l+(l-1),\\
+ &\phi=A(D_0-L_0)-A^2/2,\qquad \psi=A\min(k,A)/2 .
+\end{split}
+\end{equation}
+Here we used Lemma~\ref{lem:flag}, $D_0=l/2$ and $kA+A^2/2=(D_0^2-k^2)/2$. The final $l-1$ counts the choices of coefficients up to scaling.
+
+Since $L_0\ge D_0/2$ and $L_0\ge k-1$, one has
+\[
+      \phi\le \psi+A,\qquad
+      0\le\psi\le D_0^2/8\le P D_0.
+\]
+Indeed the first bound on $L_0$ gives $\phi\le Ak/2$ and the second gives $\phi\le A^2/2+A$. Write $\theta=(\Delta-3\epsilon)_+/D_0\in[0,1]$. Then
+\[
+ \phi-\theta\psi+P\Delta
+ \le(1-\theta)\psi+\theta P D_0+3P\epsilon+A
+ \le P D_0+3P\epsilon+A.
+\]
+By \eqref{eq:params} we have $b-L_0=2S+P-R\ge3D_0+3P$, since $R+2P\le3S/8+3\le S/2$. As $D-S=P+w$ and $A\le D_0-1$, putting $E_l=\eta_l+(l-1)+(D_0-1)$ gives
+\[
+ \eqref{eq:tuple}\ \le -w(D_0-1)+E_l\ \le -l\sqrt S/20 .
+\]
+For the last inequality, if $l\ge100$, then $0.4l^{3/2}\ge4l\ge3l/2-2$, so $E_l\le10l^{3/2}$ and $D_0-1\ge0.49l$. If $4\le l<100$, then $E_l=l^2/2+3l/2\le5.2l^{3/2}$ and $D_0-1\ge l/4$. Use $l\le S$ and $w\ge21\sqrt S$ in both cases.
+
+There are at most $l^3/4$ triples $(k,c,\Delta)$ since $1\le k\le c\le l/2$ and $1\le\Delta\le l$. Summing the normalised expected counts over all lengths $4\le l\le S$ gives at most
+\[
+    \sum_{l\ge4}\frac{l^3}{4}q^{-l\sqrt S/20}
+        \le 35 q^{-\sqrt S/5}\le35 q^{-1.13}.
+\]
+Indeed $q>2S$ is prime, so $q\ge67$ and $y=q^{-\sqrt S/20}\le67^{-13/46}<61/200$. The series
+$\sum_{j\ge0}(j+4)^3 y^j/4=(64-131y+100y^2-27y^3)/(4(1-y)^4)$ is less than $35$ at $y=61/200$. This is uniform in $S\ge32$. By Markov's inequality, with probability $1-o(1)$ deleting one point per minimal dependence costs $o(q^S)$ points. The variance bound on $|X|$ completes the proof.
+\end{proof}
+
+\section{A single symmetric colouring}\label{sec:colour}
+Choose the deletions by a fixed rule and truncate the resulting set to at most $2q^S$ points. If necessary always discard enough points to ensure the independence property. Assume first that $S\ge32$ and $w\le4S$ as in Section~\ref{sec:clean}. We will handle the other cases separately.
+
+Let $V=\cH^*$ and let $v_x\in V$ be evaluation at an ambient point $x$. We use the letters $V,x$ locally in this sense. Choose a uniform random linear functional $G$ on $\Sym^d V$, independent of the vertex equations. Colour each $d$-set $E$ of vertices by
+\[
+                   \chi(E)=G\left(\prod_{x\in E} v_x\right)\in\FF_q .
+\]
+We identify the $q$ elements of the field with the colours. Products here are in the symmetric algebra.
+
+\begin{lemma}\label{lem:sym}
+Fix distinct $(d-1)$-sets $E_1,\ldots,E_S$ in the ambient space for which every set of at most $S$ evaluations on distinct points of their union is independent. Put $\sigma=|\bigcup E_i|$ and $P_i=\prod_{x\in E_i}v_x$. For any $\gamma_i\in\FF_q$ the list of polynomials
+\[
+      y\longmapsto G(P_i v_y)-\gamma_i,\qquad 1\le i\le S,
+\]
+is uniform on an affine subspace of $\cH^S$ of codimension at most $S\sigma$, provided $q>d$.
+\end{lemma}
+\begin{proof}
+The elements $P_i$ are independent. To separate $P_i$, choose a point in each $E_j\setminus E_i$ for $j\ne i$. The at most $S-1$ chosen evaluation vectors span a space containing none of the vectors from $E_i$. Some linear functional kills that span and is nonzero on all vectors from $E_i$, since the $d-1$ forbidden hyperplanes cannot cover the annihilator of the span. In fact $q\ge d-1$ suffices here, as each hyperplane occupies a fraction $1/q$ and all contain zero. Its multiplicative extension to the symmetric algebra takes a nonzero value at $P_i$ and vanishes on all other $P_j$.
+
+Let $U$ be the span of the $\sigma$ vectors and choose a complement $W$ in $V$. In $\Sym^d V$ the products $P_i w$, with $w$ ranging through a basis of $W$, are independent by the direct summand $\Sym^{d-1}U\otimes W$. The linear map taking $G$ to the $S$ forms $G(P_i\,\cdot)$ in $V^*=\cH$ has rank at least $S\dim W$. This proves the codimension bound. Subtracting the constants just translates the image.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:col}]
+Check the weight-five condition of Lemma~\ref{lem:cuts} once for the raw vertex set. By that lemma its failure probability is $o(1)$. Fix any successful choice of these $P$ equations. For any fixed list as in Lemma~\ref{lem:sym}, use all the remaining vertex equations and the $S$ specialized equations of the lemma, regardless of whether the listed vertices themselves satisfy the vertex equations. There are exactly $D-P-w+S=N$ main equations. The joint law costs at most a factor $q^{S\sigma}$ in any probability estimate compared to independent uniform main equations, by Lemma~\ref{lem:sym}. This comparison is valid since $G$ is independent of all vertex equations.
+
+Take a union over every such list in the ambient space and every prescribed colour pattern. The probability that some system has positive dimension, together with the weight-five condition, is at most
+\[
+ q^{\,b(d-1)S+S+(d-1)S^2}
+ \left(q^{-2T}+b4^b\Big(\prod_i\delta_i\Big)q^{-T}\right)
+ \le q^{-S^2-2}.
+\]
+Indeed $b\le7S$ and the outer exponent is at most $8(d-1)S^2+S=T-4S^2+S$. By \eqref{eq:terminal},
+\[
+ \log_2(1+b4^b\textstyle\prod_i\delta_i)
+ \le 1+\log_2 b+2b+5w+2\log_2 T \le 40S ,
+\]
+using $S\ge32$ and $2\sqrt{6T/S}\le w\le4S$, which implies $T\le S^3$. The last step uses $2^{40S}\le q^{3S^2-S-2}$ for $S\ge32$. The ambient union bound is essential here. It avoids conditioning the target variety on the membership of the prescribed vertices.
+
+Each list surviving on $X'$ satisfies the independence hypothesis. The count of possible vertices in \eqref{eq:pattern} is bounded by the integer part of \eqref{eq:width}, which we use as $L_d(S)$. Its binary logarithm is at most
+\begin{align*}
+ b+R\log_2\tfrac32-P\log_2\tfrac65+O_d(\sqrt S)
+ &=\left(2+\frac1{16}+\frac14\log_2\tfrac32
+                      -\frac1{16}\log_2\tfrac65\right)S+O_d(\sqrt S)\\
+ &= S\log_2\Lambda+O_d(\sqrt S).
+\end{align*}
+The required size holds with probability tending to one by Lemma~\ref{lem:clean}. This integer is at least $4^S$ since $b=2S+P+w$. For $d=2$, taking rounding into account, the excess over $S\log_2\Lambda$ is at most
+\[
+ 2+3w+3v+2\log_2 T\le 76\sqrt S+22+4\log_2 S\le84\sqrt S
+\]
+by \eqref{eq:terminal}, $T=12S^2$ and $S\ge32$. Here $6\sqrt{72}+6(288)^{1/4}<76$.
+
+For every remaining $S$ (finitely many at fixed $d$), take the entire set $\FF_q^S$ and $\cH$ the space of all polynomials of degree at most $T=4dS^2$. Products of at most $S-1$ affine linear forms interpolate at any $S$ points. For a list of $S$ independent random equations on this space the chance of positive dimension is at most $S T^S q^{-(T+1)}$. Indeed, before each cut every component has positive dimension and a nonconstant coordinate supplies rank at least $T+1$. Apply Lemma~\ref{lem:sym} and the same ambient union bound with $b=S$. For sufficiently large $q$ the failure probability is at most $q^{-S^2-2}$ and we set $L_d(S)=T^S\ge4^S$, increasing $C_d$ to cover these values if necessary. When $d=2$ and $S<32$, $\sqrt S\log_2(8S^2/\Lambda)<66$, so $C_2=84$ covers this case too.
+
+Finally if $q\le 2S$ and $S$ grows, colour all $d$-sets on $q^S$ vertices independently and uniformly. For a fixed list and pattern each candidate outside the union succeeds with probability $q^{-S}$ independently of the other candidates, since the tested edges are distinct. The probability of more than $L_d(S)$ successes is at most $1/(L_d(S)+1)!$. This beats the $q^{(d-1)S^2+S}$ possible lists and patterns, since our choice of $L_d(S)$ grows exponentially. This completes the uniform assertion.
+\end{proof}
+
+\paragraph{Scale of the sufficient thresholds.}
+At balance, the product $L_{\rm side}$ is below $(s-1)!$ from $s=51$ and below $3^s$ from $s=1318$. For $L_2(s)$ the corresponding starting points are $252$ and $4659$. There is an earlier interval $4649\le s\le4656$ with $L_2(s)<9^s$ before a rounding step reverses the comparison for two values. These comparisons concern sufficient bounds. The least possible $t$ may be much smaller. For $32\le s\le38$ the full polynomial construction also applies and gives the smaller bound $(8s^2)^s$. We keep the stated definition of $L_2(s)$ throughout the comparisons.
+
+These numerical comparisons are independent of the proofs. By the estimates in Section~1 and the growth of $(s-1)!$, it suffices to check $2\le s\le4900$ and $2\le s\le8100$, respectively. Compute the least $\delta_i\ge4$ by binary search up to $T$ for $i\le v$ and take $4$ thereafter. The script \texttt{finite.py} works with integers and uses bisection. Within each branch $L_{\rm side}/2^s$ and $L_2(s)/4^s$ are nondecreasing. Indeed, in the main constructions $w$ and each $\delta_i$ are nondecreasing and new factors are at least four. For the ordinary case the remaining factors are $(5/3)^P(3/2)^R2^w$, also nondecreasing. In the other branch $L_2(s)/4^s=(2s^2)^s$. The comparison sequences, normalised in the same way, are nondecreasing too, treating $s=2,3$ separately for the ordinary factorial comparison. We subdivide an interval only when its endpoint bounds do not decide it.
+
+\section{Extremal, Ramsey and counting consequences}\label{sec:consequences}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ordinary} and Corollary~\ref{cor:apps}(1)]
+Use the union of the $h$ largest colour classes of Theorem~\ref{thm:col}. Its density is at least $h/q$. Any $S$ base edges allow at most $h^S$ patterns in \eqref{eq:pattern}, and there are at most $h^S L$ common apex vertices. This works for every $F$ simultaneously. Choose a prime $q$ just above $n^{1/S}$. If there are extra vertices, pass to an $n$-subset with at least the original density by averaging. If there are too few, the deficit is $o(n)$ and we pad with isolated vertices. Thus the edge count is at least $(h/d!-o(1))n^{d-1/S}$. For $d=2,h=1$ the estimates are uniform as $n^{1/S}\to\infty$.
+
+For the Ramsey bound instead take the largest prime $q\le hK$, so $q\sim hK$. Group the colours into at most $K$ classes of size at most $h$. Each grouped colour avoids $F(t)$ by the same pattern count.
+\end{proof}
+
+For ordinary graphs, as in Chung and Graham \cite{CG}, counting edges in the $K$ colour classes and applying the K\H{o}v\'ari--S\'os--Tur\'an bound gives the reverse Ramsey inequality up to a constant depending on $s,t$. Thus $R_K^{(2)}(K_{s,t})=\Theta_{s,t}(K^s)$ for $t>L_2(s)$. More generally any bound $\ex(n,F(t))=O_{F,t}(n^{d-1/S})$ gives $R_K^{(d)}(F(t))=\Theta_{F,t}(K^S)$ in this range.
+
+\begin{proof}[Proof of Corollary~\ref{cor:apps}(2)]
+Fix $S,d,J$. Consider the graph or hypergraph of colour zero in the proof of Theorem~\ref{thm:col}, with the vertex set selected before choosing $G$. For each labelled injection of the vertices of $J$, its edges impose at most $e$ homogeneous linear equations on $G$. Thus the conditional probability that all these edges receive colour zero is at least $q^{-e}$.
+
+Restrict the expectation first to the event that the vertex set has size $(1+o(1))q^S$ and the weight-five condition holds. This event has probability $1-o(1)$ and is independent of $G$. For bounded exceptional $S$ use the whole vertex set construction. In either case the expected number of injections on this event, counted as zero on its complement, is at least $(1-o(1))q^{Sv-e}$. Discarding colourings failing the simultaneous bound costs at most
+\[
+                   (2q^S)^v q^{-S^2-2}=o(q^{Sv-e})
+\]
+in expectation by the preceding ambient union bound and $e\le S^2$. Some successful colouring therefore has at least $(1-o(1))q^{Sv-e}$ such injections. Sample or pad to the required size, now using $q^S\sim n$ for fixed $S$, and divide by $|\Aut J|$.
+
+For completeness, the matching clique upper bound follows by induction as in the generalized Tur\'an literature \cite[Lemma 4.1]{AS}. For $m=2$ use the edge bound, and for $s=1$ the graph has bounded degree. For $3\le m\le s+1$ each vertex neighbourhood avoids $K_{s-1,t}$. By induction the number of $(m-1)$-cliques there is $O_{m,s,t}(\deg(v)^\alpha)$ with
+\[
+ \alpha=m-1-\binom{m-1}{2}/(s-1)\le s.
+\]
+Counting common neighbours of $s$-sets gives $\sum_v\deg(v)^s=O_{s,t}(n^s)$. H\"older now bounds the sum by $O_{m,s,t}(n^{1+\alpha(1-1/s)})$, whose exponent is $m-\binom m2/s$.
+\end{proof}
+
+For another consequence, let $a_1<s_1\le\cdots\le s_{d-1}$ and $a_i\le s_{i-1}$ for $2\le i\le d$, all positive integers. Put $S=\prod_{i<d}s_i$, $A=\prod_{i=1}^d a_i$, $v=\sum_{i=1}^d a_i$. Here $A\le S^2$. The counting upper bound of Ma, Yuan and Zhang \cite[Lemma 3.1]{MYZ} gives, with the preceding lower bound, for fixed $t>L_d(S)$,
+\[
+ \ex(n,K^{(d)}_{a_1,\ldots,a_d}, K^{(d)}_{s_1,\ldots,s_{d-1},t})
+        =\Theta(n^{v-A/S}),
+\]
+where the notation denotes complete partite $d$-graphs and the constants may depend on all the fixed parameters. This removes the further restriction on $A$ in \cite[Corollary 1.8]{CLYY}.
+
+\paragraph{Larger counted patterns.}
+There is a version of Corollary~\ref{cor:apps}(2) for any prescribed edge budget $E_0=E_0(S)$ with $S^2\le E_0=o(S^3)$. Replace $T$ in \eqref{eq:params} by $(8d-4)S^2+E_0$. Then $w=O_d(\sqrt{S+E_0/S})=o(S)$, so $w\le 4S$ for all sufficiently large $S$, with the starting point depending on the rate of $E_0/S^3\to0$. We still have $R\ge P$ and $D-P-w=S\ge0$ identically. The proof of Lemma~\ref{lem:clean} is unchanged. The ambient failure estimate in Section~\ref{sec:colour} is now at most $q^{-E_0-2}$ since eventually $b\le3S$ and $\log_2\prod_i\delta_i=o(S)$. The same expectation proof works for $e\le E_0$ with the revised sufficient width
+\[
+                   \Lambda^S 2^{O_d(\sqrt{S+E_0/S})}
+                       =\Lambda^{S+o(S)} .
+\]
+Here the estimate is for large $S$ and the counting conclusion again takes $n\to\infty$ with the pattern fixed.
+
+\paragraph{A smaller threshold for partite bases.}
+Suppose $F$ admits a colouring with $d-1$ colours in which each edge meets every colour, and let $K_0$ be the largest size of any colour class in any such colouring. Since there are no isolated vertices, $K_0\le S$. There is a constant $C_d'$ such that
+\[
+ \ex(n,F(t))\ge(d^{-d+1/S}-o(1))n^{d-1/S}
+ \quad\text{for fixed } F,t \text{ with }\quad
+ t>4^S(\Lambda/4)^{K_0}2^{C_d'\sqrt S}.
+\]
+For a complete partite base, $K_0=\max_{i<d}s_i$, since vertices in different parts occur together in an edge. In particular the sufficient exponential base is at most four when $K_0=o(S)$.
+
+Indeed take $d$ separate parts using independent copies of the construction of Section~\ref{sec:clean}, with
+\[
+        P=\lceil K_0/16\rceil,\quad R=\lceil K_0/4\rceil,\quad L_0=R+w,
+        \quad T=(8d-4)S^2.
+\]
+Keep the other definitions in \eqref{eq:params}. We require independence only for at most $K_0$ distinct points within a single part, separately for each part. Apply the weight-five cone condition and Lemma~\ref{lem:clean} with this shorter tuple range and take a union bound over the $d$ parts. The constants for the error estimates depend only on the tuple length. For every $S\ge32$ and $l\le K_0\le S$ we still have $L_0\ge D_0/2$, $P\ge D_0/8$ and $b-L_0\ge3D_0+3P$. The additional condition $w\le4S$ holds for all sufficiently large $S$ at fixed $d$. We have $R\ge P$ and \eqref{eq:sizes} holds. The width \eqref{eq:width} has binary logarithm at most $2S+K_0\log_2(\Lambda/4)+O_d(\sqrt S)$.
+
+Colour transversal edges by a uniform linear functional on the tensor product of the $d$ evaluation spaces. In an embedding, one edge of $F$ forces every apex vertex into the same missing part. The base then induces a colouring of the indicated kind on the other parts. For each fixed such placement the $S$ products on the base are distinct basis tensors after extending the evaluations within each part to a basis. The specialized equations on the missing part are therefore independent uniform elements of $\cH$, before testing membership in the part. The ambient union bound of Section~\ref{sec:colour} applies to each choice of missing part, with no symmetry loss. The number of lists for each choice is at most $q^{b(d-1)S}$, as one can specify a transversal tuple for each edge. The densest colour thus avoids $F(t)$ and has at least $(1-o(1))q^{dS-1}$ edges on $(d+o(1))q^S$ vertices. Sampling or padding as above with $q\sim(n/d)^{1/S}$ proves the claim. The finitely many smaller $S$ follow from Corollary~\ref{cor:apps}(1) by increasing $C_d'$.
+
+\section{Off-diagonal multicolour Ramsey numbers}\label{sec:off}
+\begin{proof}[Proof of Corollary~\ref{cor:apps}(3)]
+We use the independent-set and relabelling argument of Alon and R\"odl \cite{AR}, in the formulation of \cite[Section 8.2]{CLYY}. The upper bound follows from \cite[Lemma 3.3]{AR} and the ordinary edge bound. For $2\le s\le7$, Theorem~3.7(ii) of \cite{AR} already gives the matching lower bound since $L_2(s)\ge(s-1)!$ in this range.
+
+For the remaining lower bound, we use the eighth-moment argument of \cite[Lemma A.1]{CLYY}. Fix $s\ge8$ and take the random symmetric colouring in the proof of Theorem~\ref{thm:col} with $S=s$ and $d=2$. Conditional on the retained vertex set of size $M=(1+o(1))q^s$, all distinct edges on up to eight vertices have mutually independent uniform colours. Indeed the vertex evaluations are independent, so extend to a basis, and the products at the edges are distinct degree-two basis monomials. Write $A$ for the adjacency matrix of colour zero, $\pi=1/q$, and $X=A-\pi(J-I)$, with $J$ the all-one matrix.
+
+In $\EE\operatorname{tr}X^8$ a contributing closed walk has every edge repeated at least twice. A walk with $j\le4$ distinct edges has at most $j+1$ vertices and contributes in absolute value at most $\pi^j$ since each higher absolute moment of a centred indicator is at most its variance. Consequently
+\[
+       \EE\operatorname{tr}X^8=O\left(\sum_{j=1}^4 M^{j+1}\pi^j\right)
+                               =O(M^5\pi^4).
+\]
+By Markov's inequality $\|X\|\le C M^{5/8}\sqrt \pi$ with conditional probability at least $3/4$, for an absolute $C$. This intersects the simultaneous good event above, since its unconditional failure probability tends to zero. We obtain a $K_{s,t}$-free graph with this norm bound.
+
+Let $R=\lceil8C M^{5/8}\sqrt q\rceil$. Testing the norm bound on indicator vectors gives at least $|U|^2/(8q)$ edges inside every vertex set $U$ of size at least $R$. Put
+\[
+ \eta=(3s-4)/8,\qquad m=\lceil100s q\log q\rceil,\qquad
+ f=\lceil4q\log(M/R)\rceil+1.
+\]
+Then $R=\Theta(q^{s-\eta})$. By the independent-set bound of Kohayakawa, Lee, R\"odl and Samotij \cite[Lemma 3.1]{KLRS}, also stated in \cite[Lemma 8.7]{CLYY}, with parameter $1/(4q)$, the number $I_m$ of independent $m$-sets satisfies
+\[
+                 I_m\le \binom M f \binom R{m-f}.
+\]
+Indeed $M\exp(-f/(4q))<R$ and $f<m$ for large $q$. Using $\binom ab\le(ea/b)^b$ and $f/m=4\eta/(100s)+o(1)$ gives
+\[
+ I_m\le q^{m(s-1-\eta(1-4\eta/(100s))+o(1))},
+ \qquad \binom M m=q^{m(s-1+o(1))}.
+\]
+For $s\ge8$, $3\eta(1-4\eta/(100s))>s-1$. Thus $I_m^K<\binom M m^{K-1}$ for $K\ge3$. Under $K$ independent uniform relabellings the expected number of common independent $m$-sets is less than one. Colour the union by assigning each edge to one copy containing it, and use the last colour on the complement. Take a prime $q\asymp_s n/\log n$ small enough that $m\le n$, by the prime number theorem. This proves the assertion.
+\end{proof}
+The last inequality has slack for three forbidden colours. It does not provide the corresponding lower bound for two.
+
+\section{A local limit on weighted degree products}\label{sec:limit}
+
+The following result explains the base in Theorem~\ref{thm:sided}. It concerns proofs that bound a finite intersection by a product of weighted degrees. It gives no lower bound on the true threshold for a Zarankiewicz estimate.
+
+\begin{theorem}\label{thm:limit}
+Let $s\ge4$, $b\ge s$, and assign positive real weights $w_j$ to the $b$ coordinates over $\FF_q$, extending additively to monomials. A rational point $p$ satisfies $b-s$ auxiliary equations of respective weighted degrees at most $d_i>0$, and $N>2(s-1)q^{s-2}$ indexed equations of weighted degree at most one. In particular $N\ge s$. All coefficients are rational over $\FF_q$. Suppose that for every $s$ distinct indices the selected equations together with the auxiliary ones isolate $p$ over the algebraic closure. Then
+\[
+                     \frac{\prod_i d_i}{\prod_j w_j}\ge 2^{s-1}.
+\]
+\end{theorem}
+\begin{proof}
+We use the height theorem in the following form. To isolate a point in affine dimension $r$ over the algebraic closure requires at least $r$ equations. For $\tau>0$ put
+\[
+ b_\tau=\#\{j:w_j\le\tau\},\quad e_\tau=\#\{i:d_i\le\tau\},\qquad
+ h_\tau=b_\tau-e_\tau-s\mathbf1_{\tau\ge1}.
+\]
+Fixing the first $b_\tau$ coordinates in weight order to their values at $p$ satisfies all auxiliary equations counted by $e_\tau$, and also the indexed equations when $\tau\ge1$. For any selection of $s$ indices there must remain at least $b-b_\tau$ equations to isolate the point in the remaining coordinates. Thus $h_\tau\ge0$.
+
+Fix $1/2\le\theta<1$ and freeze the coordinates of weight at most $\theta$ as above. All equations of weight at most $2\theta$ now become affine linear in the intermediate coordinates of weights in $(\theta,2\theta]$. The auxiliary ones among them define an affine space through the projection of $p$ of dimension
+\[
+ B\ge b_{2\theta}-b_\theta-e_{2\theta}+e_\theta
+       =s+h_{2\theta}-h_\theta.
+\]
+Restrict the indexed equations to this space and represent their linear parts as vectors of $\FF_q^B$, including possible zeros. For any $s$ of them of rank $r$, the remaining $b-s-e_{2\theta}$ auxiliary equations must isolate $p$ in dimension $B-r+b-b_{2\theta}$. Therefore
+\[
+                  r\ge B-h_{2\theta}\ge s-h_\theta .
+\]
+If $h_\theta\le s-2$, put $k=B-h_{2\theta}-1\ge1$. Each $k$-space contains at most $s-1$ indexed vectors, with multiplicity. A uniformly random $k$-space contains each vector with probability at least $(q^k-1)/(q^B-1)$. It follows that
+\[
+             N\le (s-1)\frac{q^B-1}{q^k-1}\le2(s-1)q^{h_{2\theta}+1}.
+\]
+Hence $h_{2\theta}\ge s-2$. The only remaining possibility for $h_\theta+h_{2\theta}<s-1$ is $h_\theta=0$, $h_{2\theta}=s-2$. This forces $B=2s-2$ and every $s$ vectors to be independent. Then all linear combinations of unordered pairs using two nonzero coefficients are distinct, since every four vectors are independent. But
+\[
+                \binom N2(q-1)^2\le q^{2s-2}
+\]
+implies $N\le1+2\sqrt2\,q^{s-2}$, a contradiction.
+
+The step function $h_\tau$ vanishes near zero and infinity. Integration gives
+\[
+ \log\frac{\prod_i d_i}{\prod_j w_j}
+  =\int_0^\infty h_\tau\frac{d\tau}\tau
+  \ge\int_{1/2}^1(h_\theta+h_{2\theta})\frac{d\theta}\theta
+  \ge(s-1)\log 2 .
+\]
+\end{proof}
+
+In a graph with at least $q^s$ rows and density $\Omega(1/q)$ some column meets $\Omega(q^{s-1})$ rows. For fixed $s\ge4$ and large $q$, Theorem~\ref{thm:limit} applies whenever those incidences and the auxiliary equations satisfy its isolation hypothesis. Arbitrary omissions of other edges are allowed. The exponential base two is thus best possible for the stated product bound. More precise intersection counts, or constructions controlling rational points even on positive-dimensional geometric intersections, remain possible.
+
+\section{Questions}
+Can the ordinary base be brought down to the sided base, or even to three as asked in \cite[Section 9]{CLYY} in the hypergraph setting? Is there a construction attaining the K\H{o}v\'ari--S\'os--Tur\'an power with subexponential $t$? Even a strict improvement on base two in the sided problem would require moving past the local obstruction above when using weighted equations in this way.
+
+\clearpage
+\section*{Formal verification}
+The accompanying Lean development proves all twelve numbered results. The guide
+\texttt{lean/README.md} links their statements to the source. In particular,
+\texttt{PaperMain.lean} gives the uniform quantifiers, both forbidden orientations
+in Theorem~\ref{thm:ordinary} and the colouring on the set of $d$-subsets.
+\texttt{PaperGeometry.lean} states the dimension hypothesis of Lemma~\ref{lem:cuts}
+using Krull dimension and expresses isolation in Theorem~\ref{thm:limit}
+using minimal primes.
+
+The table gives starting points in the namespace \texttt{Thresholds}
+and the relevant sections of the mathematical supplement.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Lean declaration or source file & Supplement\\
+\midrule
+Theorem 1 & \texttt{Paper.matrix} & 1, 11, 13\\
+Theorem 2 & \texttt{Paper.ordinary}, \texttt{Colour.ordinary\_sharp} & 1, 13\\
+Theorem 3 & \texttt{Paper.colouring} & 6, 12\\
+Corollary 4 & \texttt{PaperApplications.lean} & 14--18\\
+Lemma 5 & \texttt{Paper.rank\_union} & 5\\
+Lemma 6 & \texttt{Paper.aux\_thesis}, \texttt{Paper.intersection\_exact} & 7--10\\
+Corollary 7 & \texttt{Paper.partite} & 19--20\\
+Lemma 8 & \texttt{compression\_algebra} & 2\\
+Lemma 9 & \texttt{Paper.flag\_count} & 2--3\\
+Lemma 10 & \texttt{Clean.clean}, \texttt{Paper.clean\_uniform} & 6\\
+Lemma 11 & \texttt{symmetric\_polynomial\_uniform} & 4\\
+Theorem 12 & \texttt{Paper.barrier\_literal} & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Proofs.}
+The formal proofs sometimes use different arguments. The supplement gives
+the affine B\'ezout argument, the weighted substitution in arbitrary
+characteristic and a proof of Corollary~\ref{cor:apps}(3) using a sixteenth
+moment. The prime estimates use an adaptation of
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/c39a751132c88b6e8080b74c74023fd95b3d8be0}{\emph{Prime Number Theorem and More}},
+organized by A.~Kontorovich and T.~Tao. The finite comparisons are proved
+for all $s\ge2$ in Lean and can also be checked with the supplied Python programs.
+
+\paragraph{Reproduction.}
+The package fixes Lean and Mathlib at 4.34.1. From the \texttt{lean}
+directory run the following commands.
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Statements.lean
+lake env lean -DautoImplicit=false -DwarningAsError=true Checks.lean
+lake env lean -DautoImplicit=false -DwarningAsError=true FlagExamples.lean
+lake env leanchecker --fresh -v Thresholds
+\end{verbatim}
+The third command displays the statements in article order.
+The last command replays the declarations, including imports, in a fresh
+kernel environment. The source contains no proof placeholders or additional
+axioms. The dependency tests in \texttt{Checks.lean} allow only propositional
+extensionality, classical choice and the quotient principle.
+
+\paragraph{Research disclosure.}
+AI was used extensively for mathematical exploration, proof development, literature searches, critical review, formalization, computation and writing. The mathematical proofs do not depend on the Python checks.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{ARS} N.~Alon, L.~R\'onyai and T.~Szab\'o, \href{https://www.tau.ac.il/~nogaa/PDFS/norm7.pdf}{Norm-graphs: variations and applications}, \emph{J. Combin. Theory Ser. B} \textbf{76} (1999), 280--290.
+\bibitem{AR} N.~Alon and V.~R\"odl, \href{https://www.tau.ac.il/~nogaa/PDFS/arodl4.pdf}{Sharp bounds for some multicolor Ramsey numbers}, \emph{Combinatorica} \textbf{25} (2005), 125--141.
+\bibitem{AS} N.~Alon and C.~Shikhelman, Many $T$ copies in $H$-free graphs, \emph{J. Combin. Theory Ser. B} \textbf{121} (2016), 146--172. \arx{1409.4192}.
+\bibitem{Bukh} B.~Bukh, Extremal graphs without exponentially small bicliques, \emph{Duke Math. J.} \textbf{173} (2024), 2039--2062. \arx{2107.04167}.
+\bibitem{CLYY} Q.~Chen, H.~Liu, Y.~Yang and K.~Ye, Random algebraic constructions for extremal and Ramsey problems, \arx{2510.07997v3} (2026).
+\bibitem{CG} F.~R.~K.~Chung and R.~L.~Graham, On multicolor Ramsey numbers for complete bipartite graphs, \emph{J. Combin. Theory Ser. B} \textbf{18} (1975), 164--169.
+\bibitem{Conlon} D.~Conlon, Some remarks on the Zarankiewicz problem, \emph{Math. Proc. Cambridge Philos. Soc.} \textbf{173} (2022), 155--161. \arx{2007.12816}.
+\bibitem{GHHW} G.~Gao, J.~Hou, S.~Huang and H.~Wang, Tight bounds towards Zarankiewicz problem in hypergraph, \arx{2510.14869} (2025).
+\bibitem{KLRS} Y.~Kohayakawa, S.~J.~Lee, V.~R\"odl and W.~Samotij, \href{https://www.math.tau.ac.il/~samotij/papers/Sidon.pdf}{The number of Sidon sets and the maximum size of Sidon sets contained in a sparse random set of integers}, \emph{Random Structures Algorithms} \textbf{46} (2015), 1--25.
+\bibitem{KRS} J.~Koll\'ar, L.~R\'onyai and T.~Szab\'o, Norm-graphs and bipartite Tur\'an numbers, \emph{Combinatorica} \textbf{16} (1996), 399--406.
+\bibitem{KST} T.~K\H{o}v\'ari, V.~T.~S\'os and P.~Tur\'an, On a problem of K.~Zarankiewicz, \emph{Colloq. Math.} \textbf{3} (1954), 50--57.
+\bibitem{LR} G.~Lachaud and R.~Rolland, On the number of points of algebraic sets over finite fields, \emph{J. Pure Appl. Algebra} \textbf{219} (2015), 5117--5136. \arx{1405.3027}.
+\bibitem{MYZ} J.~Ma, X.~Yuan and M.~Zhang, Some extremal results on complete degenerate hypergraphs, \emph{J. Combin. Theory Ser. A} \textbf{154} (2018), 598--609. \arx{1612.01363}.
+\bibitem{Mubayi} D.~Mubayi, Hypergraphs without complete partite subgraphs, \emph{Combin. Probab. Comput.} \textbf{35} (2026), 290--293. \arx{2507.06390}.
+\bibitem{Yang} Y.~Yang, Single-graph rational exponents in mixed multicolour Ramsey theory, Oct. 2026. \mbox{\arx{2610.26061}}.
+\end{thebibliography}
+\end{document}

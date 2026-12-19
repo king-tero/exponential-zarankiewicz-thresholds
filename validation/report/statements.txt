@@ -1,0 +1,276 @@
+Thresholds.Paper.matrix {ε : ℝ} (he : 0 < ε) :
+  ∃ X,
+    ∀ (m n s t : ℕ) (a : ℝ),
+      1 ≤ n →
+        1 ≤ m →
+          2 ≤ s →
+            1 ≤ a →
+              ↑m ≤ ↑n ^ a →
+                X ≤ ↑n ^ (1 / ↑s) →
+                  2 ^ (↑s + 40 * √(a * ↑s)) < ↑t →
+                    ∃ A,
+                      (∀ (r : Fin s ↪ Fin m) (c : Fin t ↪ Fin n), ¬∀ (i : Fin s) (j : Fin t), A (r i) (c j)) ∧
+                        (1 - ε) * ↑m * ↑n ^ (1 - 1 / ↑s) ≤ ↑(∑ i, {j | A i j}.ncard)
+Thresholds.Paper.sided_product {ε : ℝ} (he : 0 < ε) :
+  ∃ X,
+    ∀ (m n s t : ℕ) (a : ℝ),
+      1 ≤ n →
+        1 ≤ m →
+          2 ≤ s →
+            1 ≤ a →
+              ↑m ≤ ↑n ^ a →
+                X ≤ ↑n ^ (1 / ↑s) →
+                  have T := ⌈2 * a * ↑s ^ 2⌉₊;
+                  have w := ⌈√(6 * ↑T / ↑s)⌉₊ + ⌈√√(24 * ↑T)⌉₊;
+                  2 ^ (s + w) * ∏ i ∈ Finset.Icc 1 w, terminalDegree T i < t →
+                    (1 - ε) * ↑m * ↑n ^ (1 - 1 / ↑s) ≤ ↑(Sided.z m n s t)
+Thresholds.Sided.zarankiewicz_uniform {ε : ℝ} (he : 0 < ε) :
+  ∃ X,
+    ∀ {m n s t : ℕ} {a : ℝ},
+      1 ≤ n →
+        2 ≤ s →
+          1 ≤ a →
+            ↑m ≤ ↑n ^ a →
+              X ≤ ↑n ^ (1 / ↑s) → 2 ^ (↑s + 40 * √(a * ↑s)) < ↑t → (1 - ε) * ↑m * ↑n ^ (1 - 1 / ↑s) ≤ ↑(Sided.z m n s t)
+Thresholds.Paper.ordinary {ε : ℝ} (he : 0 < ε) :
+  ∃ X,
+    ∀ (n s t : ℕ),
+      1 ≤ n →
+        2 ≤ s →
+          X ≤ ↑n ^ (1 / ↑s) →
+            Paper.base ^ s * 2 ^ (84 * √↑s) < ↑t →
+              ∃ G,
+                (∀ (r : Fin s ↪ Fin n) (c : Fin t ↪ Fin n), ¬∀ (i : Fin s) (j : Fin t), G.Adj (r i) (c j)) ∧
+                  (∀ (r : Fin t ↪ Fin n) (c : Fin s ↪ Fin n), ¬∀ (i : Fin t) (j : Fin s), G.Adj (r i) (c j)) ∧
+                    (1 / 2 - ε) * ↑n ^ (2 - 1 / ↑s) ≤ ↑G.edgeSet.ncard
+Thresholds.Colour.ordinary_sharp {s t : ℕ} (hs : 2 ≤ s) (ht : ordinaryWidth s < t) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    1 / 4 * ↑n ^ (2 - 1 / ↑s) ≤ ↑(SimpleGraph.extremalNumber n (completeBipartiteGraph (Fin s) (Fin t))) ∧
+      ↑(SimpleGraph.extremalNumber n (completeBipartiteGraph (Fin s) (Fin t))) ≤
+        (↑(t - 1) ^ (1 / ↑s) + ↑(s - 1)) / 2 * ↑n ^ (2 - 1 / ↑s)
+Thresholds.Colour.ordinary_4571 {ε : ℝ} (he : 0 < ε) :
+  ∃ X,
+    ∀ᶠ (s : ℕ) in Filter.atTop,
+      ∀ {n t : ℕ},
+        1 ≤ n →
+          X ≤ ↑n ^ (1 / ↑s) →
+            (4571 / 1000) ^ s < ↑t →
+              (1 / 2 - ε) * ↑n ^ (2 - 1 / ↑s) ≤ ↑(SimpleGraph.extremalNumber n (completeBipartiteGraph (Fin s) (Fin t)))
+def Thresholds.Paper.base : ℝ :=
+4 * (135 / 16) ^ (1 / 16)
+def Thresholds.Paper.productBound : ℕ → ℕ → ℕ :=
+fun d S =>
+  have T := (8 * d - 4) * S ^ 2;
+  have w := 2 * ⌈√(6 * ↑T / ↑S)⌉₊ + ⌈√√(24 * ↑T)⌉₊;
+  have P := ⌈↑S / 16⌉₊;
+  have R := ⌈↑S / 4⌉₊;
+  if 32 ≤ S ∧ w ≤ 4 * S then
+    ⌊2 ^ (2 * S + P + w) * (3 / 2) ^ R * (5 / 6) ^ P * ↑(∏ i ∈ Finset.Icc 1 w, terminalDegree T i)⌋₊
+  else (4 * d * S ^ 2) ^ S
+Thresholds.Paper.terminal {i T : ℕ} (hi : 1 ≤ i) : IsLeast {j | 4 ≤ j ∧ T ≤ (i + j).choose i} (terminalDegree T i)
+Thresholds.Paper.graph_level {s : ℕ} (hs : 2 ≤ s) : Paper.productBound 2 s = ordinaryWidth s
+Thresholds.Paper.colouring {d : ℕ} (hd : 2 ≤ d) :
+  (∃ C,
+      0 < C ∧
+        (d = 2 → C = 84) ∧
+          ∀ (S : ℕ),
+            2 ≤ S → 4 ^ S ≤ Paper.productBound d S ∧ ↑(Paper.productBound d S) ≤ Paper.base ^ S * 2 ^ (C * √↑S)) ∧
+    ∃ Q,
+      ∀ (q : ℕ),
+        Q ≤ q →
+          Nat.Prime q →
+            ∀ (S : ℕ),
+              2 ≤ S →
+                ∃ n,
+                  |↑n - ↑q ^ S| ≤ 2 * ↑q ^ S / √↑q ∧
+                    ∃ χ,
+                      ∀ (E : Fin S → Finset (Fin n)),
+                        Function.Injective E →
+                          (∀ (i : Fin S), (E i).card = d - 1) →
+                            ∀ (γ : Fin S → Fin q),
+                              {x |
+                                    (∀ (i : Fin S), x ∉ E i) ∧
+                                      ∀ (i : Fin S),
+                                        ∃ (h : (insert x (E i)).card = d), χ ⟨insert x (E i), h⟩ = γ i}.ncard ≤
+                                Paper.productBound d S
+Thresholds.Colour.simultaneous_colouring {d : ℕ} (hd : 2 ≤ d) :
+  (∃ C,
+      0 < C ∧
+        (d = 2 → C = 84) ∧
+          ∀ (S : ℕ), 2 ≤ S → 4 ^ S ≤ Colour.level d S ∧ ↑(Colour.level d S) ≤ graphScaleBase ^ S * 2 ^ (C * √↑S)) ∧
+    ∀ᶠ (q : ℕ) in Filter.atTop,
+      IsPrimePow q →
+        ∀ (S : ℕ), 2 ≤ S → ∃ n, |↑n - ↑q ^ S| ≤ 2 * ↑q ^ S / √↑q ∧ ∃ χ, Colour.fits χ Set.univ d S (Colour.level d S)
+Thresholds.Paper.extremal.{u_1} {d S h t : ℕ} (hd : 2 ≤ d) (hS : 2 ≤ S) (hh : 0 < h)
+  (ht : h ^ S * Paper.productBound d S < t) {ε : ℝ} (he : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∃ H,
+      (∀ e ∈ H, e.card = d) ∧
+        (∀ {X : Type u_1} (F : Finset (Finset X)),
+            F.card = S → (∀ e ∈ F, e.card = d - 1) → ¬App.containsCone (fun x => x ∈ H) F t) ∧
+          (↑h / ↑d.factorial - ε) * ↑n ^ (↑d - 1 / ↑S) ≤ ↑H.ncard
+def Thresholds.Paper.forces.{u_1} : {X : Type u_1} → ℕ → ℕ → ℕ → ℕ → Finset (Finset X) → Prop :=
+fun {X} k n d t F =>
+  ∀ (χ : { e // e.card = d } → Fin k), ∃ c, App.containsCone (fun e => ∃ (h : e.card = d), χ ⟨e, h⟩ = c) F t
+Thresholds.Paper.diagonal_least.{u_1} {d t k : ℕ} {X : Type u_1} [Finite X] (hk : 0 < k) (hd : 2 ≤ d)
+  (F : Finset (Finset X)) (hu : ∀ e ∈ F, e.card = d - 1) :
+  IsLeast {n | Paper.forces k n d t F} (Paper.diagonalNumber k d t F)
+Thresholds.Paper.diagonal.{u_2} {d S h t : ℕ} (hd : 2 ≤ d) (hS : 2 ≤ S) (hh : 0 < h)
+  (ht : h ^ S * Paper.productBound d S < t) {ε : ℝ} (he : 0 < ε) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    ∀ {Y : Type u_2} [Finite Y] (F : Finset (Finset Y)),
+      F.card = S → (∀ e ∈ F, e.card = d - 1) → (1 - ε) * (↑h * ↑k) ^ S < ↑(Paper.diagonalNumber k d t F)
+Thresholds.Paper.copies.{u_2} {d S t v : ℕ} (hd : 2 ≤ d) (hS : 2 ≤ S) (ht : Paper.productBound d S < t)
+  (J : Finset (Finset (Fin v))) (hJ : ∀ e ∈ J, e.card = d) (he : J.card ≤ S ^ 2) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∃ H,
+      (∀ e ∈ H, e.card = d) ∧
+        (∀ {Y : Type u_2} (F : Finset (Finset Y)),
+            F.card = S → (∀ e ∈ F, e.card = d - 1) → ¬App.containsCone (fun x => x ∈ H) F t) ∧
+          (1 / ↑(App.automorphisms J) - ε) * ↑n ^ (↑v - ↑J.card / ↑S) ≤ ↑(App.copyImages J fun x => x ∈ H).ncard
+def Thresholds.Paper.cliqueMaximum : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n m s t => sSup (Set.range fun G => ((↑G).cliqueSet m).ncard)
+Thresholds.Paper.clique_order {t s m : ℕ} (hs : 2 ≤ s) (hm : 2 ≤ m) (hms : m ≤ s + 1)
+  (ht : Paper.productBound 2 s < t) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          c * ↑n ^ (↑m - ↑(m.choose 2) / ↑s) ≤ ↑(Paper.cliqueMaximum n m s t) ∧
+            ↑(Paper.cliqueMaximum n m s t) ≤ C * ↑n ^ (↑m - ↑(m.choose 2) / ↑s)
+Thresholds.Paper.off_diagonal {t s k : ℕ} (hs : 2 ≤ s) (hk : 3 ≤ k) (ht : Paper.productBound 2 s < t) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          c * (↑n / Real.log ↑n) ^ s ≤ ↑(Off.number k s t n) ∧ ↑(Off.number k s t n) ≤ C * (↑n / Real.log ↑n) ^ s
+Thresholds.Paper.rank_union.{u_1, u_2, u_3} {L : Type u_1} {σ : Type u_2} {ι : Type u_3} [Field L] [IsAlgClosed L]
+  [Fintype σ] {u : ℕ} (p : ι → Ideal (MvPolynomial σ L)) (hp : ∀ (i : ι), (p i).IsPrime)
+  (hd : ∀ (i : ι), ↑u ≤ ringKrullDim (MvPolynomial σ L ⧸ p i)) :
+  have V := ⋃ i, MvPolynomial.zeroLocus L (p i);
+  Set.finrank L V * (u + 1) ≤ 2 * Set.finrank L (Set.range (Quad.mon V))
+Thresholds.Paper.good_iff_exact.{u_1, u_2} {K : Type u_1} {L : Type u_2} [Field K] [Field L] [Algebra K L]
+  [IsAlgClosed L] {B R P N w : ℕ} (hN : P + N = B + R) (c : Fin P → Geo.Aux K B R w) :
+  Geo.goodCone L N c ↔ ringKrullDim (Clean.Poly L R B ⧸ Geo.cone L c) = ↑N
+Thresholds.Paper.aux_thesis.{u_1} {K : Type u_1} [Field K] [Fintype K] {B R P N : ℕ} (w : ℕ) (hN : P + N = B + R)
+  (hr : P ≤ R) (hb : P ≤ B) :
+  Clean.prob {c | ringKrullDim (Clean.Poly (AlgebraicClosure K) R B ⧸ Geo.cone (AlgebraicClosure K) c) ≠ ↑N} ≤
+    ↑P * 2 ^ P * ↑(Fintype.card K) ^ (-↑(B - P + 1))
+Thresholds.Paper.intersection_exact.{u_1} {K : Type u_1} [Field K] [Fintype K] {B R P N w S T : ℕ}
+  (c : Fin P → Geo.Aux K B R w) (hq : 5 ≤ Fintype.card K) (hN : P + N = B + R)
+  (hd : ringKrullDim (Clean.Poly (AlgebraicClosure K) R B ⧸ Geo.cone (AlgebraicClosure K) c) = ↑N) (hS : 2 ≤ S)
+  (hSB : S ≤ B - P) (hT : 2 * (B + R) ^ 2 ≤ T)
+  (hw : w = (if R = 0 then ⌈√(6 * ↑T / ↑S)⌉₊ else 2 * ⌈√(6 * ↑T / ↑S)⌉₊) + ⌈√√(24 * ↑T)⌉₊) :
+  have q := ↑(Fintype.card K);
+  have b := B + R + w;
+  have D := ∏ i ∈ Finset.Icc 1 w, ↑(terminalDegree T i);
+  have Z := fun z => Geo.locus (AlgebraicClosure K) c z.1 z.2;
+  Clean.prob {z | ¬(Z z).Finite} ≤ q ^ (-(2 * ↑T)) + ↑b * 4 ^ b * D * q ^ (-↑T) ∧
+    ∀ (z : Geo.Draw K B R N w T), (Z z).Finite → ↑(Z z).ncard ≤ 2 ^ b * (3 / 2) ^ R * (5 / 6) ^ P * D
+Thresholds.Paper.partite {ε : ℝ} (he : 0 < ε) :
+  ∃ X,
+    ∀ (d : ℕ) (s N : Fin (d - 1) → ℕ) (F : Finset ((i : Fin (d - 1)) → Fin (s i))) (n t : ℕ) (a : ℝ),
+      have S := F.card;
+      1 ≤ n →
+        2 ≤ S →
+          1 ≤ a →
+            ∏ i, ↑(N i) ^ s i ≤ ↑n ^ (a * ↑S) →
+              X ≤ ↑n ^ (1 / ↑S) →
+                2 ^ (↑S + 40 * √(a * ↑S)) < ↑t →
+                  ∃ H,
+                    (∀ (f : (i : Fin (d - 1)) → Fin (s i) ↪ Fin (N i)) (c : Fin t ↪ Fin n),
+                        ¬∀ e ∈ F, ∀ (j : Fin t), H (fun i => (f i) (e i)) (c j)) ∧
+                      (1 - ε) * ↑n ^ (1 - 1 / ↑S) * ∏ i, ↑(N i) ≤ ↑(∑ x, {y | H x y}.ncard)
+Thresholds.compression_algebra.{u_1, u_2} (K : Type u_1) (E : Type u_2) [Field K] [Fintype K] [CommRing E] [Algebra K E]
+  [FiniteDimensional K E]
+  (hq : Module.finrank K E < Fintype.card K ∨ 2 * compressionSize (Module.finrank K E) ≤ Fintype.card K) :
+  have l := Module.finrank K E;
+  have p := compressionSize l;
+  ∃ L,
+    L.card ≤ Fintype.card K ^ (2 * p * l) ∧
+      ∀ (U V : Submodule K E),
+        ∃ N ∈ L,
+          N ≤ U * V ∧
+            ∃ U₀ V₀,
+              U₀ ≤ U ∧
+                V₀ ≤ V ∧
+                  U₀ * V₀ ≤ N ∧
+                    Module.finrank K ↥U - Module.finrank K ↥U₀ ≤ 2 * p - 1 ∧
+                      Module.finrank K ↥V - Module.finrank K ↥V₀ ≤ 2 * p - 1 ∧ (U = V → U₀ = V₀)
+Thresholds.Paper.flag_count.{u_1} {K : Type u_1} [Field K] [Fintype K] {l : ℕ} (hl : 0 < l)
+  (hq : 2 * l < Fintype.card K) {a : Fin l → K} (ha : ∀ (i : Fin l), a i ≠ 0) (k c Δ : ℕ) :
+  have D := ↑l / 2;
+  have A := D - ↑k;
+  have ε := D - ↑c;
+  have E := if l < 4 then 0 else if l < 100 then ↑l ^ 2 / 2 + 2 else 181 / 20 * ↑l * √↑l;
+  ↑{f |
+          1 ∈ f.1 ∧
+            f.1 ≤ f.2 ∧
+              (∀ x ∈ f.2, ∀ y ∈ f.2, ∑ i, a i * x i * y i = 0) ∧
+                (∀ x ∈ f.1, ∀ y ∈ f.1, ∀ z ∈ f.1, ∑ i, a i * x i * y i * z i = 0) ∧
+                  Module.finrank K ↥f.1 = k ∧
+                    Module.finrank K ↥f.2 = c ∧ Module.finrank K ↥(Flag.orth a (f.1 * f.2)) = Δ}.ncard ≤
+    ↑(Fintype.card K) ^ (↑k * A + A ^ 2 / 2 + 3 * D * ε - max (↑Δ - 3 * ε) 0 / (2 * D) * A * min (↑k) A + E)
+Thresholds.Clean.clean.{u_2} {d S : ℕ} (K : Type u_2) [Field K] [Fintype K] (hd : 2 ≤ d) (hS : 32 ≤ S)
+  (hq : 2 * S < Fintype.card K) : Clean.prob (Clean.good K d S S)ᶜ ≤ 36 / √↑(Fintype.card K)
+Thresholds.Clean.clean_decay (c : ℝ) : Filter.Tendsto (fun q => c / √↑q) Filter.atTop (nhds 0)
+Thresholds.Paper.clean_uniform.{u_1} {ε : ℝ} (he : 0 < ε) :
+  ∃ Q,
+    ↑Q ≤ (36 / ε) ^ 2 + 1 ∧
+      ∀ (K : Type u_1) [inst : Field K] [inst_1 : Fintype K] (d S J : ℕ),
+        Q ≤ Fintype.card K →
+          2 ≤ d →
+            32 ≤ S →
+              J ≤ S →
+                2 * S < Fintype.card K →
+                  have q := ↑(Fintype.card K);
+                  have w := extensionRows d S;
+                  let L := cubicRows J + w;
+                  have B := Clean.yCount S J;
+                  have e := Fin.natAdd (cubicRows J);
+                  have H := Clean.polyH K B e;
+                  have φ := (Clean.polyEval K L B).toLinearMap;
+                  have U := Clean.family (lowerCuts J) (Clean.polyC K L B) (Clean.afterFirst K B S (mainTarget d S) e);
+                  1 - ε <
+                    Clean.prob
+                      {ω |
+                        ∃ Y,
+                          (∀ x ∈ Y, ∀ (i : Fin (lowerCuts J) ⊕ Fin (S + w)), φ (↑(ω i)) x = 0) ∧
+                            |↑Y.ncard - q ^ S| ≤ ε * q ^ S ∧
+                              ∀ m ≤ J,
+                                ∀ (f : Fin m → Clean.Point K L B),
+                                  Function.Injective f →
+                                    (∀ (i : Fin m), f i ∈ Y) →
+                                      LinearIndependent K fun i => LinearMap.proj (f i) ∘ₗ φ ∘ₗ H.subtype}
+Thresholds.symmetric_polynomial_uniform.{u_1, u_3, u_4} {K : Type u_1} {X : Type u_3} [Field K] {S d : ℕ} {H : Type u_4}
+  [AddCommGroup H] [Module K H] [DecidableEq X] [Fintype K] [FiniteDimensional K H] {v : X → Module.Dual K H}
+  {E : Fin S → Finset X} (hd : 1 ≤ d) (hinj : Function.Injective E) (hcard : ∀ (i : Fin S), (E i).card = d - 1)
+  (hq : d - 1 ≤ Fintype.card K) (hli : EdgeIndependent K v E) (one : H) (hone : ∀ (y : X), (v y) one = 1)
+  (γ : Fin S → K) :
+  have L := symSpecialize K v E hd hcard;
+  have Φ := fun G i => (Module.evalEquiv K H).symm (L G i) - γ i • one;
+  (∀ (G : Module.Dual K ↥(symPiece K (Module.Dual K H) d)) (i : Fin S) (y : X),
+      (v y) (Φ G i) = G ((symInsert K v (E i) ⋯) (v y)) - γ i) ∧
+    ∃ A,
+      Set.range Φ = ↑A ∧
+        Module.finrank K ((Fin S → H) ⧸ A.direction) ≤ S * (edgeUnion E).card ∧
+          ∀ z ∈ A, Nat.card { G // Φ G = z } = Fintype.card K ^ Module.finrank K ↥L.ker
+Thresholds.Paper.barrier_literal.{u_1} {K : Type u_1} [Field K] [Fintype K] {b s N : ℕ} (hs : 4 ≤ s) (hb : s ≤ b)
+  (hN : 2 * (s - 1) * Fintype.card K ^ (s - 2) < N) (p : Fin b → K) (w : Fin b → ℝ) (d : Fin (b - s) → ℝ)
+  (f : Fin (b - s) → MvPolynomial (Fin b) K) (z : Fin N → MvPolynomial (Fin b) K) (hw : ∀ (j : Fin b), 0 < w j)
+  (hd : ∀ (i : Fin (b - s)), 0 < d i) (hf : ∀ (i : Fin (b - s)), (MvPolynomial.eval p) (f i) = 0)
+  (hz : ∀ (i : Fin N), (MvPolynomial.eval p) (z i) = 0) (hfd : ∀ (i : Fin (b - s)), weightBound w (f i) (d i))
+  (hzd : ∀ (i : Fin N), weightBound w (z i) 1)
+  (hi :
+    ∀ (T : Finset (Fin N)),
+      T.card = s →
+        pointIdeal (⇑(algebraMap K (AlgebraicClosure K)) ∘ p) ∈
+          (Ideal.span
+              (Set.range
+                (⇑(MvPolynomial.map (algebraMap K (AlgebraicClosure K))) ∘ selectedFamily f z T))).minimalPrimes) :
+  2 ^ (s - 1) ≤ (∏ i, d i) / ∏ j, w j
+Thresholds.balanced_below_factorial {s : ℕ} (hs : 2 ≤ s) : sidedWidth 1 s < (s - 1).factorial ↔ 51 ≤ s
+Thresholds.balanced_below_three {s : ℕ} (hs : 2 ≤ s) : sidedWidth 1 s < 3 ^ s ↔ 1318 ≤ s
+Thresholds.ordinary_below_factorial {s : ℕ} (hs : 2 ≤ s) : ordinaryWidth s < (s - 1).factorial ↔ 252 ≤ s
+Thresholds.ordinary_below_nine {s : ℕ} (hs : 2 ≤ s) : ordinaryWidth s < 9 ^ s ↔ 4649 ≤ s ∧ s ≤ 4656 ∨ 4659 ≤ s
+Thresholds.ordinary_overlap {s : ℕ} (hs : 32 ≤ s) : (8 * s ^ 2) ^ s < ordinaryWidth s ↔ s ≤ 38

@@ -1,0 +1,11 @@
+Parameter identities and inequalities PASS on 69,993 choices
+Branch checks PASS on 48,129 active, 11,865 fallback, 9,999 sided choices
+Width bounds PASS for 2 <= s <= 128, 97 ordinary main, 30 ordinary fallback, 508 sided
+Partite parameter bounds PASS on 7,760 choices
+Compression rounding and error absorption PASS up to 100,000
+Displayed bounds PASS from s = 4676 (sided) and s = 7383 (ordinary)
+Base comparisons PASS at sqrt(s) >= 70 and >= 90 respectively
+Sided with L < (s-1)! for 2 <= s <= 4900 precisely on [(51, 4900)], also for all larger s
+Sided with L < 3^s for 2 <= s <= 4900 precisely on [(1318, 4900)], also for all larger s
+Ordinary with L < (s-1)! for 2 <= s <= 8100 precisely on [(252, 8100)], also for all larger s
+Ordinary with L < 9^s for 2 <= s <= 8100 precisely on [(4649, 4656), (4659, 8100)], also for all larger s

@@ -1,0 +1,60 @@
+name: Verify proofs and checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifests, Python scripts, and target inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          diff -u verify24.log <(python3 -B -O verify24.py)
+          diff -u finite.log <(python3 -B -O finite.py)
+          python3 -B -O lean/crossover.py
+          (cd validation && sha256sum -c SHA256SUMS)
+          awk '$1=="#print" && $2=="axioms" && $3!~/^Verification\./ {print $3}' lean/Checks.lean \
+            | diff -u validation/targets.txt -
+
+      - name: Free disk space for Lean and Mathlib cache
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache and build Thresholds (zero warnings)
+        working-directory: lean
+        run: |
+          lean --version | grep -F 'version 4.34.1'
+          lake exe cache get
+          lake build
+
+      - name: Check Statements, Checks (501+33 axiom guards), FlagExamples, and leanchecker --fresh
+        working-directory: lean
+        run: |
+          lake env lean -DautoImplicit=false -DwarningAsError=true Statements.lean > /dev/null
+          lake env lean -DautoImplicit=false -DwarningAsError=true Checks.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true FlagExamples.lean
+          lake env leanchecker --fresh -v Thresholds

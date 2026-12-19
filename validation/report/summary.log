@@ -1,0 +1,32 @@
+SHA256SUMS: OK
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Build completed successfully (4329 jobs).
+con-ron: accepted 81420 declarations (--verified)
+Covered 501 theorems with proof bodies
+Declared axioms Classical.choice Quot.sound propext
+Export SHA256 d2f289d368064a3b0dbfededd8ad1b3d0a38af7d44b9286c6ea7b6f1deefdab0
+con-ron: accepted 81420 declarations (--verified)
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 84103 declarations with no errors
+control con-ron=0 nanoda=0
+wrong con-ron=1 nanoda=101
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Build completed successfully (1400 jobs).
+ConLeche.main_json_model.{w} (V : Type w) [ConLeche.SetTheory V] {file : String} {fs : ConLeche.FS}
+  (h : (ConLeche.Driver.runArgs ["--", file]).CanGive fs 0) :
+  ∃ b r,
+    fs.file { toString := file } = some b ∧
+      ConLeche.Frontend.parseChunks [b] = Except.ok r ∧
+        ∃ model, ConLeche.IsModel V model fun x => x ∈ ConLeche.constantsOf r.decls.toList
+con-leche: stats: phases: parse 1.2s (index 0.0s), check 9.3s
+con-leche: stats: check pool: 9.352s wall, 64 workers, 81420 records, busy 584.302s (97.6%); tail 0.058s after the last start, 64 busy then, 1.380s worker-time in it (36.8%)
+con-leche: stats: peak RSS 1.37 GiB
+con-leche: accepted 81420 declarations (--verified)
+con-leche: invalid: type mismatch in theorem Thresholds.Paper.extension_size [at theorem Thresholds.Paper.extension_size, fold position 2032] (--verified) t=0.0s
+control con-leche=0
+wrong con-leche=1

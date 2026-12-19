@@ -1,0 +1,2105 @@
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage{lmodern}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Formal proofs for smaller exponential thresholds},
+  pdfauthor={Bernardo Quintero},
+  pdfsubject={A Lean supplement on geometric rank, subspaces and random equations},
+  pdfkeywords={Zarankiewicz problem, Tur\'an numbers, Ramsey numbers, finite fields, Lean}
+}
+\setlength{\emergencystretch}{2em}
+\newcommand{\K}{\mathbb F_q}
+\newcommand{\id}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\supp}{\operatorname{supp}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Formal proofs for smaller exponential thresholds\par}
+\vspace{7pt}
+{\large Bernardo Quintero}\quad\textbullet\quad 19 December 2026\\[4pt]
+\small Supplement to \emph{Smaller exponential thresholds for Zarankiewicz, Tur\'an\\
+and multicolour Ramsey numbers}
+\end{center}
+\medskip
+
+The accompanying Lean development proves Theorems 1--3 and 12, Lemmas
+5, 6 and 8--11 and Corollaries 4 and 7. It also proves the product comparisons and the estimates below.
+The numbering refers to the article. The code uses Lean and Mathlib 4.34.1.
+The file \id{Thresholds.lean} imports the proofs. The statements in this note
+describe their mathematical content, including several changes of argument.
+
+\section{Which numerical comparisons hold?}
+Let $L_{\rm side}$ be the product of Section 3 at $a=1$ and let $L_2$ be
+the integer of Section 6, including its first branch for $s<32$. For every
+integer $s\ge2$ the following equivalences hold.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Comparison & Exactly when & Declaration in \id{Thresholds}\\
+\midrule
+$L_{\rm side}<(s-1)!$ & $s\ge51$ & \id{balanced_below_factorial}\\
+$L_{\rm side}<3^s$ & $s\ge1318$ & \id{balanced_below_three}\\
+$L_2<(s-1)!$ & $s\ge252$ & \id{ordinary_below_factorial}\\
+$L_2<9^s$ & $4649\le s\le4656$ or $s\ge4659$ & \id{ordinary_below_nine}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the first favourable comparison with $9^s$ lasts eight integers.
+Also, among $s\ge32$, the alternative $(8s^2)^s$ is strictly cheaper than $L_2$
+exactly for $32\le s\le38$ (\id{ordinary_overlap}). These are comparisons of
+sufficient bounds. The minimum possible forbidden part remains unknown.
+
+\paragraph{Certificates.}
+The proof starts with the least $\delta_i\ge4$ satisfying
+$\binom{i+\delta_i}{i}\ge T$. The routine \id{validRuns} checks whole runs of
+equal degrees by testing their endpoints. For $4\le i\le v$ it is possible to
+use $i\delta_i\le8v$. The resulting product is at most $2^{2w+3v}T^2$.
+Lean proves that the ordinary product is integral, including all ceiling
+operations. It checks 75 intervals for the four comparisons and six more
+for the alternative construction. The interval proofs use monotonicity of
+the two normalised sequences separately. A change in the sign of their
+difference is allowed. No generator is needed to check the proofs.
+
+\paragraph{Infinite ranges.}
+For $s\ge2$ the bounds on the products are $2^{s+40\sqrt{as}}$ in the
+sided case for every real $a\ge1$, and $\Lambda^s2^{84\sqrt{s}}$ in the
+ordinary case. The proofs give $4.57033835<\Lambda<4.57033836$ and the
+crossings of the balanced bounds at $4676$ and $7383$, respectively.
+These estimates and factorial growth close the two infinite tails.
+
+\paragraph{Scope.}
+Sections 7--10 give the intersection argument, including a different
+passage from leading forms to affine systems. The random intersection
+estimate holds whenever $q\ge5$, even in characteristics two and three.
+Sections 11--13 close the three main theorems. They use one cutoff for all
+varying parameters in each uniform statement. Sections 14--40 treat the applications,
+including extensions of the counting and partite bounds.
+
+\newpage
+\section{Compression and extensions in arbitrary characteristic}
+
+\paragraph{Lemma 8.}
+Let $E$ be an $\ell$-dimensional commutative unital algebra over $\K$ and put
+$p=\lceil\sqrt{\ell+2}\rceil$. Suppose $q>\ell$ or $q\ge2p$. There is a
+list of at most $q^{2p\ell}$ subspaces of $E$ such that for every pair
+$U,V\le E$ some $N$ on the list satisfies
+\[
+ U_0 V_0\ \subseteq\ N\ \subseteq\ UV,\qquad
+ \dim U-\dim U_0,\ \dim V-\dim V_0\le2p-1
+\]
+for $U_0\le U$, $V_0\le V$. Products denote linear spans.
+If $U=V$ we can take $U_0=V_0$. See \id{compression_algebra}.
+For $E=\K^\ell$ and $q>\ell$ see also \id{compression}.
+
+\paragraph{Saving the Gaussian factor.}
+Draw independent samples of $p$ vectors from each space. For a linear form
+$\lambda$ on $E$ write $B(x,y)=\lambda(xy)$ and suppose $\rk B\ge 2p$.
+Regard the first sample as a map $X:\K^p\to U$ and $B$ as a map
+$U\to V^*$. If $BX$ has nullity $d$, some injection $\K^d\to\K^p$ has image
+in its kernel. There are at most $q^{dp}$ such injections. A given one costs
+at least $2pd$ independent conditions on $X$. Conditional on $X$, the second
+sample costs $(p-d)p$ more conditions. Thus all cross-products lie in
+$\ker\lambda$ with probability at most $(p+1)q^{-p^2}$. The union bound over
+$q^\ell$ forms is strictly less than one under the stated hypotheses.
+Record the two samples and take $N$ to be the span of their cross-products.
+
+\paragraph{A pencil argument.}
+Among the maps from forms annihilating $N$, choose $A$ of maximum rank
+$r<2p$. For any other such $B$ we have $B(\ker A)\subseteq\im A$.
+Indeed if $Ax=0$ and $Bx\notin\im A$, let $L$ retract onto $\im A$ and kill
+$Bx$, and let $R$ be a section of $A$ on its image. Since $r<q$, some
+$t\in\K$ is not an eigenvalue of $LBR$. Then $L(B-tA)R$ is invertible.
+The image of $(B-tA)R$ has dimension $r$ and misses the nonzero vector
+$(B-tA)x=Bx$ in $\ker L$, contradicting maximality. The left and right
+kernels of $A$ now serve as $U_0,V_0$ by duality. Symmetry handles $U=V$.
+
+\paragraph{Extensions for Lemma 9.}
+Suppose $q>2\ell$. Discard empty families, so $c\le\ell$.
+We count $c$-spaces $V$ containing a fixed $h$-space $H$,
+where $i=c-h\ge0$. Mark a vector $x\in V\setminus H$. This gives $q^c-q^h$
+choices per $V$ when $i>0$. If $V$ must lie in an $m$-space, the other
+count gives at most $q^m$ choices followed by an extension of $H+\langle x\rangle$.
+For totally isotropic $V$ under the nondegenerate diagonal form of Section 3 it suffices
+to allow all $x\in H^\perp$, giving $q^{\ell-h}$ choices.
+Iteration yields the respective upper bounds
+\[
+ 2q^{i(m-c)},\qquad
+ 2q^{i(\ell-2h)-3i^2/2+i/2}.
+\]
+In both cases the loss is at most $(1-1/q)^{-i}\le q/(q-i)<2$.
+The second estimate spends an extra $i$ in the exponent compared with the
+article and avoids any hypothesis on the characteristic. See
+\id{Flag.flat_count} and \id{Flag.iso_count}.
+
+\newpage
+\section{Counting the flags}
+
+Take $a_i\in\K^\times$ and orthogonals for $\sum_i a_i x_i y_i$.
+For $\ell\ge4$ and $q>2\ell$ count flags
+\[
+ {\bf1}\in U\subseteq V\subseteq V^\perp,\qquad U^2\subseteq U^\perp
+\]
+with $k=\dim U$, $c=\dim V$ and $\Delta=\dim Z$ fixed, where $Z=(UV)^\perp$.
+Set $D=\ell/2$, $A=D-k$ and $\epsilon=D-c$. The Lean theorem
+\id{Flag.flag_count} gives Lemma 9. For $\ell\ge100$ the stronger
+\id{Flag.flag_long} bounds the count by $q^{F+9.05\ell^{3/2}}$, where
+\[
+ F=kA+A^2/2+3D\epsilon-
+      \frac{(\Delta-3\epsilon)_+}{2D}A\min(k,A).
+\]
+For $4\le\ell<100$ the error $\ell^2/2+2$ follows by two unrestricted subspace counts.
+
+\paragraph{Recording less information.}
+Compress $U,Z$ to obtain $U_1Z_1\subseteq N_1\subseteq UZ\subseteq V^\perp$.
+Let $H_0$ count the coordinates on which $U_1$ is zero and put
+$H=\min(H_0,\lfloor D\rfloor)$. Multiplication by an element of $U_1$
+nonzero throughout its support has kernel on $Z_1$ of dimension at most $H_0$.
+Such an element exists since $q>\ell$. Thus $\dim N_1\ge\Delta-H_0-(2p-1)$.
+Choose by a fixed rule a subspace $X$ of $N_1$ of dimension
+$\min(\dim N_1,\lfloor D\rfloor-H)$ and set $M=X\cap V$, $z=\dim M$.
+Then $\dim X-z\le2\epsilon$ and
+\[
+ H+z\le D,\qquad \Delta\le H+z+3\epsilon+4\sqrt\ell+1.
+\]
+Indeed if $X=N_1$ and $H=H_0$ use the preceding rank bound.
+Otherwise $H+\dim X=\lfloor D\rfloor$ and $\Delta\le D+\epsilon$ suffices.
+
+Compress $U_1$ with itself to obtain $B^2\subseteq N_0\subseteq U_1^2$ with
+$B\le U_1$. Record $u\in B$ nonzero throughout the support of $B$. Then
+\[
+ B\subseteq W=\{x:\supp x\subseteq\supp u,\ ux\in N_0,\ x\perp N_0\}.
+\]
+Multiplication by $u$ injects $W$ into $N_0$. Also $W$ and the full coordinate
+space on the $H_0$ missing positions form a direct sum in $N_0^\perp$.
+Thus $2\dim W+H\le\ell$. The decoder needs only $N_0,u$ to recover $W$.
+
+\paragraph{The count.}
+Record $H,z,j=\dim(U\cap M),k'=\dim B,j'=\dim(B\cap M)$.
+For fixed records, choose successively $M,B\cap M,B,U,V$. Put $t=k+z-j$ and
+$i=c-t$. The five extension bounds give at most $32q^E$ choices, with
+\begin{align*}
+ E={}&2z\epsilon+j'(z-j')+(k'-j')(D-H/2-k')\\
+ &+(\ell-k)(k-k')+i(\ell-2t)-3i^2/2+i/2.
+\end{align*}
+The saving inequality in the article bounds $E$ by
+$F+\ell(k-k')+(4\sqrt\ell+1)D/8+\ell/2$. Since $k-k'\le4p-2$,
+\id{Flag.flag_budget_sharp} gives
+$32(\ell+1)^5 q^{4p\ell+\ell+E}\le q^{F+9.05\ell^{3/2}}$.
+Indeed $8p\le 8.75\sqrt\ell+0.55$ by weighting $p\le1.1\sqrt\ell$ and
+$p\le\sqrt\ell+1.1$ in the ratio $15:1$. Using
+$\log_q(32(\ell+1)^5q^\ell)\le1.28\ell$, the excess over $F$ is at most
+$9\ell^{3/2}+0.3925\ell$. This also explains why omitting the quadratic
+test for the marked vector is affordable.
+
+\newpage
+\section{Symmetric specialization and the local obstruction}
+
+\paragraph{Lemma 11.}
+Let $V=\mathcal H^*$, with evaluations $v_y\in V$, and put $P_i=\prod_{x\in E_i}v_x$
+for the distinct $(d-1)$-sets in the lemma. Write $U$ for the span of the
+evaluations on their union, of size $\sigma$. For $q\ge d-1$, separation gives
+$f_i\in V^*$ whose multiplicative extension is nonzero on $P_i$ and zero on
+all other $P_j$. If $g\in U^\perp$, subtract the multiplicative evaluations
+at $f_i+g$ and $f_i$ on products $P_jv$. The result is zero for $j\ne i$
+and $f_i(P_i)g(v)$ for $j=i$, writing $f_i(P_i)$ for the multiplicative value.
+After scaling, these differences exhibit $(U^\perp)^S$ inside the image of the
+specialization map. Hence the codimension is at most $S\sigma$.
+
+The proof \id{symmetric_polynomial_uniform} gives the evaluation identity,
+the translated affine image and equal fibre sizes for the uniform linear
+functional on the degree-$d$ symmetric component. It allows intersections
+among the $E_i$. It requires the independence hypothesis of the lemma
+and a constant-one element of $\mathcal H$.
+
+\paragraph{Theorem 12.}
+See \id{local_product_barrier} for the full statement. After passing to the algebraic closure,
+a polynomial nonzero at the specified point cuts out a principal open set in
+which the point is the only common zero. The polynomial may depend on the
+choice of $s$ indices. Under vanishing at the point, \id{geometric_iff_minimal}
+proves equivalence with the point ideal being a minimal prime over the
+equations. Krull's height theorem applies even if the scheme is nonreduced.
+
+The argument freezing coordinates and passing to a quotient of linear forms
+gives the two rank inequalities of Section 9. Write $a=h_\theta$, $c=h_{2\theta}$.
+If $a+c<s-1$ then $B\ge c+2$. Project to $c+2$ coordinates. Each line in the
+target contains at most $s-1$ projected indices, since its inverse image has
+dimension $B-c-1$. Counting nonzero multiples, assigning a fixed direction
+to zero projections, gives $N(q-1)\le(s-1)q^{c+2}$. This forces
+$c=s-2$, $a=0$, $B=2s-2$ and independence of every $s$ vectors.
+Use two disjoint groups of $m=3q^{s-2}$ indices. Sums of nonzero multiples,
+one from each group, are distinct. This gives $[m(q-1)]^2\le q^B$,
+a contradiction.
+
+\paragraph{A finite product proof.}
+Write $W$ for the coordinate weights and $D$ for the auxiliary degrees
+with $s$ ones appended. Clip $x$ and $x/2$ to $[1/2,1]$ and retain both
+values. On $[1/2,1)$ the excess of cumulative counts of the doubled $W$
+over the doubled $D$ is $h_\theta+h_{2\theta}\ge s-1$. Append $s-1$ ones
+to the former list and $s-1$ halves to the latter and compare in sorted
+order. The remaining factor of each original $x$ is
+$\min(4x,\max(2,x))$, a nondecreasing function. Its products compare by
+$h_\theta\ge0$ on the original lists. Together the two comparisons give
+$\prod D/\prod W\ge2^{s-1}$.
+
+
+
+\newpage
+\section{Quadratic rank from a polynomial identity}
+
+\paragraph{Lemma 5.}
+Let $K$ be any infinite field and let $V\subseteq K^n$ span a $j$-space.
+Assume every point of $V$ lies in a subset $A\subseteq V$ with prime vanishing
+ideal and coordinate ring of Krull dimension at least $u$. If $r$ is the
+dimension of the space spanned on $V$ by all products $X_iX_k$, then
+\[
+                         2r\ge j(u+1).
+\]
+The result \id{Quad.quadratic_rank_of_krullDim} dispenses with the cone
+hypothesis. We give a proof that works in positive characteristic as well.
+
+\paragraph{Finding coordinates.}
+Choose a basis of the span from $V$. Pull back to $K^j$ along the linear
+injection carrying the axes to these points. A linear left inverse identifies
+the coordinate rings on the corresponding subsets and expresses the new
+quadratic restrictions in terms of the old ones.
+For each such $A$ choose $u$ independent coordinates $Y$ by descending a
+chain of primes of length $u$. Indeed, for primes $\mathfrak p\subsetneq
+\mathfrak q$, lift any coordinates independent modulo $\mathfrak q$.
+A nonzero element of $\mathfrak q/\mathfrak p$ is transcendental over the
+algebra on those lifts. Otherwise a relation, after cancelling powers of that
+element, would have nonzero constant term vanishing modulo $\mathfrak q$.
+Thus some coordinate extends the family modulo $\mathfrak p$.
+See \id{Quad.coordinate_jump} and \id{Quad.component_coords}.
+
+\paragraph{First-order coefficients.}
+Let $F$ be a list of $m$ quadratics vanishing on $A$. Write $J(x)h$ for the
+coefficient of $t$ in $F(x+th)$. Suppose $J(p)H=I_m$ for some $p\in A$ and
+constant matrix $H$. Then $Y,F$ are algebraically independent on the ambient
+space. Otherwise take a nonzero polynomial relation and let $Q(Y,Z)$ be its
+first nonzero homogeneous part in the second block, of degree $b$. Choose
+$z$ with $Q(Y,z)$ a nonzero polynomial. Independence on $A$ and primality
+give $x\in A$ with
+\[
+                  Q(Y(x),z)\det(J(x)H)\ne0.
+\]
+Take $h=H(J(x)H)^{-1}z$. Then $F(x+th)\equiv tz\bmod t^2$ and the
+coefficient of $t^b$ in the relation equals $Q(Y(x),z)$, a contradiction.
+In particular $u+m\le j$. This argument in \id{Quad.jet_rank} never
+differentiates the proposed relation.
+
+\paragraph{Counting pairs.}
+Choose ordered pairs $D$ whose monomials restrict to a basis. Evaluation on
+the axes forces every diagonal pair into $D$. For fixed $i$, let $M_i$ be
+those $k$ with neither $(i,k)$ nor $(k,i)$ in $D$. From each $X_iX_k$ with
+$k\in M_i$ subtract a combination of basis monomials agreeing on $V$. At
+$e_i$ their differences have linear coefficients $h_k$ on directions supported
+in $M_i$. Applying the preceding argument through $e_i$ gives $u+|M_i|\le j$.
+Consequently $ju\le |D\cup D^{\mathsf T}|\le 2r-j$.
+
+\newpage
+\section{Independence on the retained vertex set}
+
+\paragraph{Lemma 10 with an explicit probability.}
+Let $d\ge2$, $S\ge32$, $0\le J\le S$ be integers and let $q>2S$ be a prime power.
+Take $T=(8d-4)S^2$ with $u,v$ from Section 2 of the article.
+Set $w=2u+v$ even when $J=0$. Put
+\[
+ P=\lceil J/16\rceil,\quad R=\lceil J/4\rceil,\quad
+ L_0=R+w,\quad B=2S+P-R,\quad D=S+P+w.
+\]
+Draw independently the $P$ polynomials in $\mathcal C$, the $S$ in $\mathcal H$
+and the $w$ through degrees $\delta_w,\ldots,\delta_1$, uniformly from their
+respective spaces. Set $M=q^S$. With probability at least $1-36/\sqrt q$
+their common zeros in $\K^{L_0+B}$ contain a set $Y$ satisfying
+\[
+ \bigl||Y|-M\bigr|\le 2M/\sqrt q,\qquad
+ \{\operatorname{ev}_y:y\in A\}\text{ independent in }\mathcal H^*
+ \quad(A\subseteq Y,\ |A|\le J).
+\]
+The declarations \id{Clean.clean} and \id{Clean.clean_short} cover $J=S$
+and $J\le S$, respectively. The condition $w\le4S$ used later in the article
+is unnecessary here. For instance, at $q=65537$ the success probability
+exceeds $55/64$ for every $32\le S\le32768$ and $d\ge2$. At $q=65536$ it is
+at least $55/64$ for $32\le S\le32767$ and $d\ge2$. The smallest possible
+field order here is $67$, since neither $65$ nor $66$ is a prime power.
+
+\paragraph{The sample space.}
+Uniform formal polynomials push forward to uniform functions on their
+evaluation images by equality of the fibre sizes. Independence of evaluations
+on the image pulls back to the formal space. This also works for terminal
+degrees beyond the field size. Since every space contains the affine linear
+polynomials, distinct points have pairwise independent inclusion events.
+The number of common zeros has mean $M$ and variance at most $M$.
+
+\paragraph{Counting dependencies.}
+A minimal dependence on distinct points has length $\ell\ge4$, rank
+$\ell-1$ and a full-support relation. Normalizing the first coefficient
+leaves at most $q^{\ell-1}$ choices. The two row spaces give the flags
+counted above. For fixed points, the $\mathcal C$ restrictions contain
+$UV$ and all other spaces contain $\mathcal H$. Thus the cost of retaining
+the tuple is at most $q^{-D(\ell-1)+P(\Delta-1)}$. After counting the flags
+and the coordinate choices the expected number of ordered offending tuples,
+divided by $M$, is bounded by
+\[
+ \sum_{\ell=4}^{J}\frac{\ell^3}{4}y^\ell\le35y^4\le35q^{-113/100},
+ \qquad y=q^{-\sqrt S/20}\le61/200 .
+\]
+For a finite telescoping proof take $P_0(x)=35+22x+24x^2/5+9x^3/25$.
+The difference $P_0(j)-(61/200)P_0(j+1)-(4+j)^3/4$ is
+$(j^3+33j^2+163j+206)/5000$.
+
+\paragraph{Deletion.}
+Remove the first point of each offending tuple. No minimal dependence of
+length at most $J$ remains. With threshold $M/\sqrt q$ for both the initial
+deviation and the number removed, Chebyshev and Markov give a combined
+failure probability at most $q/M+35/\sqrt q\le36/\sqrt q$.
+
+
+\newpage
+\section{Counting affine components by a series}
+
+Let $K$ be algebraically closed, $R=K[X_1,\ldots,X_n]$ and
+$f_i\in R$ for $i\in F$, with $F$ finite and $\deg f_i\le d_i$, $d_i\ge1$.
+Then \id{Bezout.affine_bezout} bounds the number of minimal primes over
+$(f_i:i\in F)$ by $\prod_{i\in F}d_i$. This counts components of all
+dimensions, each once. For a finite zero set it bounds the number of
+distinct points. It suffices for the uses of ordinary B\'ezout in the article.
+
+\paragraph{The filtration.}
+Let $H_I(t)$ denote the dimension of the image of the polynomials of
+degree at most $t$ in $R/I$. For $0<x<1$ put
+\[
+                 m_I(x)=(1-x)^{n+1}\sum_{t\ge0}H_I(t)x^t.
+\]
+The ambient bound $\binom{n+t}n$ gives convergence and $m_I(x)\le1$.
+If $s$ is minimal over $a$ equations then $m_s(x)\ge(1-x)^a$.
+Indeed, choose a point on this component and no other. Its maximal ideal
+has height at least $n$, and height at least $n-a$ modulo the equations
+by the height theorem. The lifted chain lies above $s$ since every prime
+on it contains a minimal prime of the equations below this point.
+Section 5 supplies $(n-a)_+$ independent coordinates, giving the claimed
+estimate by the same binomial series.
+
+\paragraph{One rank inequality.}
+Suppose $I\subseteq J$, $b\in J$, $\deg b\le e$ and $(I:b)\subseteq p$.
+Projection from $R/I$ to $R/J$ kills the multiples of $b$, whose dimension
+through degree $t+e$ is at least $H_p(t)$. Thus
+\[
+                     H_J(t+e)+H_p(t)\le H_I(t+e).
+\]
+
+\paragraph{The induction.}
+Let $I$ have $a$ generators and let $S$ be any subset of the minimal primes
+over $I+(f_i:i\in F)$. Write $C(I,S)$ for the intersection of the minimal
+primes of $I$ contained in at least one member of $S$. We prove by induction
+on $|F|+|S|$ that for some integer $h\ge0$, independent of $x$,
+\[
+ x^h|S|(1-x)^a\le\Big(\prod_{i\in F}d_i\Big)m_{C(I,S)}(x).
+\]
+For $S=\varnothing$ this holds directly. Suppose $s\in S$ is already
+minimal over $I$. Write $S'=S\setminus\{s\}$. A product of separators
+gives $b\in C(I,S')\setminus s$ since distinct minimal primes are incomparable.
+With $e=\deg b$, the rank inequality and monotonicity give
+\[
+                m_{C(I,S)}\ge x^e(m_{C(I,S')}+m_s).
+\]
+Indeed $(C(I,S):b)\subseteq s$ by primality. Increase the shift for $S'$
+by $e$ and use the lower bound on $m_s$.
+
+\newpage
+\paragraph{A proper cut.}
+In the remaining case $F\ne\varnothing$. Choose $i$ with $d_i$ maximal.
+Replace $f_i$ by $g=f_i+\sum_{j\ne i}c_jf_j$ avoiding all the minimal primes
+in the intersection defining $C=C(I,S)$. None contains all the equations,
+or it would equal a member of $S$. The forbidden coefficients thus lie in
+a finite union of proper affine subspaces. The field is infinite. We still
+have $\deg g\le d_i$ and the final ideal is unchanged.
+
+Set $I'=I+(g)$ and $C'=C(I',S)$. Each prime defining $C'$ contains a
+prime defining $C$, so $C\subseteq C'$. Moreover $(C:g)=C$. Applying
+the rank inequality with $b=g$ and $p=C$ gives
+\[
+ m_{C'}(x)\le (1-x^{d_i})m_C(x)\le d_i(1-x)m_C(x).
+\]
+Apply the induction hypothesis with $I'$, $a+1$ and $F\setminus\{i\}$,
+and cancel $1-x$. This proves \id{Bezout.mass_bound}. Now set $I=(0)$,
+$a=0$, take all minimal primes of the final ideal and let $x$ tend to one
+from below. Only $x^h$ needs to pass to the limit.
+
+\section{Weighted degrees and the finite-set bound}
+
+\paragraph{A lift in arbitrary characteristic.}
+Work over an algebraically closed field as in Section 7.
+Suppose every variable has positive integral weight $w_j$, every equation
+has weighted degree at most $d_i\ge1$, and the common zero set $Z$ is finite.
+For each $j$ choose a univariate polynomial $P_j$ of degree $w_j$ with
+nonzero derivative. Take $X$ for weight one and $X^{w_j}+X$ otherwise.
+Choose a shift $c_j$ so that every $j$th coordinate in $Z$ avoids all critical
+values of $P_j+c_j$. Only finitely many shifts are excluded. Every solution
+then has exactly $\prod_j w_j$ distinct lifts. Substitution gives ordinary
+degrees at most $d_i$. Thus \id{Bezout.weighted_bezout} proves
+\[
+                       |Z|\prod_jw_j\le\prod_i d_i .
+\]
+
+\paragraph{The polynomial spaces of Lemma 6.}
+Assign weights $6,4,3$ to $y,z,e$. On the actual spaces $\mathcal C$,
+$\mathcal H$ and the terminal polynomials the degree bounds are $10,12$
+and $6\delta_i$. With $P+N=B+R$ this gives \id{Geo.cut_width}, including
+extension of scalars,
+\[
+ |Z|\le 2^{B+R+w}(3/2)^R(5/6)^P\prod_{i=1}^w\delta_i.
+\]
+The example \id{Verification.sharp_width} takes $yz=1$ and $y^2+z^3=0$
+over $\overline{\mathbb F}_2$. The five distinct fifth roots of unity give
+exactly five solutions, attaining $4(3/2)(5/6)$. This tests the deterministic
+inequality with $w=0$, outside the parameter range of the random experiment.
+
+
+\newpage
+\section{Random leading forms}
+
+\paragraph{The cone condition.}
+Write $q=|K|\ge5$ and work over an algebraically closed extension $L$.
+Here dimension of a prime ideal means the largest size of a family of
+coordinate classes algebraically independent over $L$ in its quotient.
+It decreases strictly with a strict increase of prime ideals by Section 5.
+For a prime minimal over $a$ equations in $n$ variables it is at least
+$n-a$ by Section 7. A zero-dimensional prime is a point ideal.
+
+Put $M=B+R$, $P+N=M$. With $P\le\min(B,R)$, before any of the $P$
+bilinear cuts, every component has dimension at least $M-P+1$.
+Hence at least $B-P+1$ independent $y$ coordinates and a nonzero $z$
+coordinate occur. The products of these $y$ coordinates with this one $z$
+coordinate are linearly independent. The probability that a uniform
+equation contains this component is at most $q^{-(B-P+1)}$.
+Indeed the geometric rank is bounded above by the rank over $K$ of
+the map on the original coefficient space. At most $2^P$ components can
+occur at each step. Thus \id{Geo.aux_failure} bounds the probability
+that some final component has dimension above $N$ by $P2^Pq^{-(B-P+1)}$.
+The cone contains the origin. Every component has dimension at least
+$M-P=N$ by the height bound. Thus the upper test in \id{Geo.goodCone}
+is equivalent to dimension exactly $N$.
+
+\paragraph{The two projections.}
+Fix a successful first block. Use $S,T,u,v,\kappa,w$ as in Lemma 6.
+A component of dimension at least $\kappa$ after the $N$ leading cuts
+has $u$ independent coordinates in one block. If they are in $z$ and
+$R>0$, the pure cubics have rank at least $\binom{u+2}3$.
+Otherwise consider a $y$ projection with $u$ independent coordinates.
+Let $V$ be the union of this projection and its conjugates over $K$.
+Let $U$ be the space of $K$-linear relations on $V$, of dimension $B-j$.
+Then $u\le j\le\dim_L\langle V\rangle$.
+
+For the last inequality, take $j$ coordinate functions independent over
+$K$ on $V$. A shortest nonzero $L$-linear relation can be normalized to
+have one coefficient one. Evaluating at $q$th powers and taking $q$th roots
+gives the same relation by minimality. The coefficients would belong to
+$K$, a contradiction. Section 5 now gives quadratic rank at least $j(u+1)/2$.
+To include the cubic terms, choose a lift of each projected point to the
+corresponding conjugate. Vanishing of a rational form on the initial
+component forces vanishing on all these lifts.
+
+\paragraph{Tracing incidences.}
+For each fixed $U$, impose its relations from the outset. The initial
+dimension is at most $\min(N,j+R)$. Going backwards from a final component,
+one can choose containing components at every earlier stage. Each step
+forward either decreases dimension or gives an incidence with the entire
+component. At least $F=\kappa+(B-P-j)_+$ incidences are needed in the $y$
+case, and at least $2u$ in the unrestricted $z$ case. The relevant ranks
+remain valid along these chains. Each stage has at most $3^M$ components.
+For a conditional probability bound $p$ per step, the chance of at least
+$r$ incidences is at most $\binom Nr p^r$ by \id{Geo.hits_choose}.
+The union over at most $2q^{j(B-j)}$ choices of $U$ per $j$ and over the
+two cases gives $q^{-2T}$ by the article's inequalities
+(\id{Geo.leading_failure}).
+
+\newpage
+\section{From the cone to the affine system}
+
+Give $y,z,e$ weights $3,2,0$. The top parts at the assigned weights
+$5,6$ in the two spaces have no $e$ variables. Suppose the common cone
+of these parts in $y,z$ has dimension at most $k$. Here and below the
+dimension bound applies to every component.
+
+\paragraph{Additional homogeneous equations.}
+Choose $k$ forms of weight six so that the enlarged cone is supported at
+the origin. At each step a linear combination of the $y_i^2,z_j^3$
+avoids every component that has a nonzero point. Its dimension then
+decreases strictly if it survives the cut. At the end the zero set is
+finite, and stability under weighted scaling excludes any nonzero point.
+By the Nullstellensatz a power of every positive-weight variable belongs
+to the enlarged leading ideal. See \id{Geo.extra_slices}.
+
+\paragraph{A finite module.}
+Let $p$ be an affine prime containing all the equations except possibly
+$m$ of them. In the coordinate ring modulo $p$, take the subalgebra $A$
+generated by the $e$ coordinates, the images of the $m$ remaining
+polynomials and the $k$ extra forms. Then the coordinate ring is a finite
+$A$-module. Indeed, monomials outside the enlarged leading ideal have
+bounded exponents on the positive-weight variables. Those bounded
+monomials in $y,z$ span the whole quotient over $A$ by induction on weight.
+For a monomial of weight $n>0$ in the leading ideal, express it as a sum
+of multiples of the leading forms. Taking the weight-$n$ component leaves
+multipliers of weight $n-d_i$ for terms of assigned weight $d_i\le n$.
+Replace each leading form by its original polynomial. The latter has
+image in $A$ and the errors have smaller weight. This is the reduction
+in \id{Geo.filtered_step} and \id{Geo.filtered_finite}.
+
+Consequently there are at least $\dim p-m-k$ algebraically independent
+$e$ coordinates by choosing a transcendence basis from the generators
+(\id{Geo.fibre_projection}). With just the first $P$ equations this bounds
+the affine dimension by $N+w$. During the next $N$ cuts take
+$k=\kappa-1$ on success of the leading forms. Before cut $j+1$ every
+component has dimension at least $N+w-j$ and $m=N-j$, leaving at least
+$v+1$ such coordinates.
+
+
+\paragraph{Which conditions may be imposed?}
+Before the next main cut, test each component for the required
+independent $e$ coordinates. This test depends only on the prefix.
+Quartics in these coordinates give rank at least $T$. The successful
+final leading cone is used \emph{afterwards} to prove that every required
+component passed the test. Thus the conditional probability never assumes
+a future event. Before the terminal equation of degree $\delta_i$ there
+are at least $i$ independent coordinates and the rank is at least $T$
+again. Each stage has at most $4^bD$ components, $D=\prod_i\delta_i$.
+
+With the initial $P$ equations fixed and their cone condition satisfied,
+\id{Geo.intersection} bounds the probability of an infinite geometric
+zero set by $q^{-2T}+b4^bDq^{-T}$. Finiteness implies at most
+$2^b(3/2)^R(5/6)^PD$ geometric points. This also bounds the rational
+point count outside the exceptional event. For $q=65536$, $S=B=N=2$,
+$P=R=0$, $T=8$, one has $w=9$ and $D=7\cdot4^8$.
+The probability of more than $939\,524\,096$ rational points is
+less than $10^{-24}$ (\id{Verification.field_failure}).
+
+
+
+\newpage
+\section{All prescribed patterns on the rows}
+
+The proof of Theorem 1 gives an array over $\K$ from which we can
+choose a binary matrix. Each row of the array can have its own
+preferred colour. This yields a deterministic final selection step.
+
+\paragraph{A finite statement.}
+Let $s\ge2$, $T\ge2s^2$, $q\ge2^{40}$, $m^s\le q^{T/2}$. Here the
+field size $q$ may be a prime power. Take $B=N=s$, $P=R=0$ and
+$w=u+v$ in the notation of Lemma 6. Write $D=\prod_i\delta_i$,
+$b=s+w$ and $L=2^bD$. There are a set $Y$ and a map
+$F\colon [m]\times Y\to\K$ with
+\[
+ |Y|\ge (1-q^{-1/2})q^s,\quad
+ \left|\{y\in Y:F(r_i,y)=a_i\text{ for }1\le i\le s\}\right|\le L
+\]
+for all distinct rows $r_i$ and all words
+$(a_1,\ldots,a_s)\in\K^s$. See \id{Sided.sided_array}.
+
+\paragraph{Proof.}
+Use the common zero set of the terminal equations as $Y$ and the
+values of $m$ uniform main equations as the rows. Each point belongs
+to $Y$ with probability $q^{-w}$, and distinct points have independent
+membership indicators since each terminal space contains the affine
+linear polynomials. Thus $\mathbb E|Y|=q^s$ and the variance is at most
+$q^s$. The chance of falling short of the displayed size is at most
+$q^{1-s}\le 1/q$. For each fixed choice of rows and values, translating
+the selected polynomials by the prescribed constants preserves their
+uniform distribution. The chance of exceeding $L$ anywhere is at most
+\[
+ m^s q^s \bigl(q^{-2T}+b4^bDq^{-T}\bigr)\le 1/2.
+\]
+Indeed $2(1+b4^bD)\le2^{10T}$ by the terminal estimate, using
+$u\le 3T/4$, $v\le(T+1)/2$ and $T^2\le 2^T$. Now
+$2^{10T}\le q^{T/4}$ and $s\le T/4$. The two failure probabilities
+sum to less than one.
+
+\paragraph{Selecting entries.}
+For $n\le q^s$, keep $\min(n,|Y|)$ columns. In each row put ones at
+the positions of a most frequent colour, then pad with zero columns.
+Any $s$ rows have at most $L$ common ones. The number of ones is at
+least $(1-q^{-1/2})mn/q$ by \id{Sided.sided_finite}. If
+$T=\lceil2as^2\rceil$, $m\le n^a$ and $a\ge1$, the hypothesis on $m$
+holds. To finish, choose a prime just above $n^{1/s}$ as in Section 13.
+
+\paragraph{What is uniform?}
+Once $\varepsilon>0$ is given, a single real $X$ works for all
+$s\ge2$, $a\ge1$, $n^{1/s}\ge X$ and $m\le n^a$. If $t>L$ then
+\[
+                     z(m,n;s,t)\ge (1-\varepsilon)mn^{1-1/s}.
+\]
+The cutoff $2^{40}$ applies to the finite field construction.
+It is a sufficient bound used in the union estimate, with no
+optimality claim. Section 13 explains why a further cutoff is needed
+to pass from fields to general $n$.
+
+
+\newpage
+\section{One colouring for all lists}
+
+Write $L=L_d(S)$ for the integer defined in \id{Colour.level}.
+For each $d\ge2$, all sufficiently large prime powers $q$ and \emph{all}
+$S\ge2$, \id{Colour.simultaneous_colouring} gives a colouring on
+$N$ vertices satisfying
+\[
+          |N-q^S|\le 2q^S/\sqrt q .
+\]
+The predicate \id{Colour.fits} bounds by $L$ the number of simultaneous
+extensions of $S$ distinct $(d-1)$-sets for each prescribed word of
+colours. It excludes candidate vertices in the union of the sets and
+allows all overlaps between the sets.
+
+\paragraph{The main construction.}
+Suppose $S\ge32$, $w\le4S$, $q>2S$, $q\ge d-1$ and $q\ge6400$.
+Lemma 10 and the auxiliary cone bound give total error at most
+$36/\sqrt q +1/q<1/2$ for the vertex draw. For a fixed list of
+ambient sets with the independence property, Lemma 11 costs at most
+$q^{(d-1)S^2}$. There are at most $q^{b(d-1)S+S}$ choices of the list
+and colours. A vertex draw and an independent functional are sampled.
+The probability that the cone condition holds but some eligible
+subset of the vertex set fails the extension bound is at most
+$r=q^{-S^2-2}$ by \id{Colour.main_probability}. Indeed one failed
+extension test forces more than $L$ rational solutions to the
+corresponding ambient system. The bound uses no information about
+whether the prescribed vertices satisfy the vertex equations.
+
+Fixing the vertex draw first is possible. The fraction of draws on
+which the conditional failure probability exceeds $2r$ is at most
+$1/2$. Thus there is a good vertex draw and a fixed retained set of
+the required size on which the failure probability over the functional
+alone is at most $2r$ (\id{Colour.main_vertices}).
+
+\paragraph{The other regimes.}
+For fixed $d$ only finitely many $S$ fail the two size conditions.
+On the entire space $\K^S$, products of affine separators give
+independence. For $T=4dS^2$, the full space of polynomials of degree
+at most $T$ gives failure at most $ST^S q^{-(T+1)}$ before the
+specialization and union factors. The result is at most $r$ for
+large $q$, with $L=T^S$. Finally if $2\le q\le2S$ and $S\ge3$,
+even $dS^2$ suffices for the extension bound on $q^S$ vertices.
+For $k=dS^2$, the choices of a list and a word number at most
+$q^{(d-1)S^2+S}<k!$. For each choice of $k$ outside vertices, the
+$Sk$ required colours are on distinct edges. The union bound with
+$\binom{q^S}k\le q^{Sk}/k!$ finishes the proof. Eventually
+$dS^2\le4^S\le L$, giving a single cutoff in $q$.
+
+\paragraph{Constants.}
+The proof in \id{Colour.level_upper} uses $C_2=84$. For $d>2$, set
+$M=49(4d-2)$. The main size conditions hold for $S\ge M$.
+One admissible choice, including every exceptional $S$, is
+\[
+ C_d=\max\{80\sqrt{4d-2},\sqrt M\,\log_2(dM^2)\}.
+\]
+
+
+\newpage
+\section{The passage to every graph size}
+
+\paragraph{Primes.}
+For each $\delta>0$ and every sufficiently large real $x$, there
+exists a prime in $[x,(1+\delta)x]$. This follows from
+$\vartheta(x)\sim x$ for Chebyshev's theta function, since
+$\vartheta((1+\delta)x)-\vartheta(x)\sim\delta x$.
+The proof in \id{prime_near} uses an adaptation of five files from
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}
+{\emph{Prime Number Theorem and More}}, organized by Alex Kontorovich
+and Terence Tao. See \id{PNT/README.md} for provenance and the source
+revision. This step supplies no numerical cutoff for $x$.
+
+\paragraph{Matrices.}
+Take $x=n^{1/s}$. With $q\in[x,(1+\delta)x]$ and $q^{-1/2}\le\delta$,
+Section 11 gives at least $(1-2\delta)mn^{1-1/s}$ ones for
+$t>L$ with the product of that section. The maximum in \id{Sided.z} counts matrices avoiding
+$s$ rows and $t$ columns of ones in this order. For instance
+$z(2,1;1,2)=2$ and $z(2,1;2,1)=1$. The graph-theoretic function
+\id{SimpleGraph.zarankiewicz} in Mathlib tests both orientations,
+so the distinction affects the statement of Theorem 1.
+
+
+\paragraph{Ordinary graphs.}
+Use $0<\delta\le1/2$ and instead choose
+$(1+\delta)x\le q\le(1+\delta)^2x$. For $2/\sqrt q\le\delta$,
+the number of vertices from Section 12 is at least $n$ since
+$(1-\delta)(1+\delta)^2\ge1$. Restrict the colouring first to any
+$n$ vertices. The largest colour class contains at least $n(n-1)/(2q)$
+edges. It forbids $K_{s,t}$ for $t>L_2(s)$ in either orientation.
+When $x\ge1/\delta$ this gives at least
+$(1/2-2\delta)n^{2-1/s}$ edges. The theorem \id{Colour.ordinary_uniform}
+uses Mathlib's \id{SimpleGraph.extremalNumber}. All cutoffs are
+independent of $s,t$ and, for matrices, also of $a,m$.
+
+\paragraph{Sharpness for fixed parameters.}
+If $D_j$ are column sums, counting ordered lists of $s$ rows gives
+$\sum_j (D_j)_s\le(t-1)(m)_s$, with falling factorials. The inequality
+$(D_j-s+1)_+^s\le(D_j)_s$ and the power mean bound give the
+K\H{o}v\'ari--S\'os--Tur\'an estimate. For an ordinary graph, the
+adjacency matrix counts each edge twice. Thus the upper bound matches
+the power of $n$ in Theorem 2 (\id{Colour.ordinary_sharp}).
+The fixed base $4.571$ follows from \id{Colour.ordinary_4571}.
+
+
+
+\newpage
+\section{From colours to edges, Ramsey numbers and copies}
+
+Fix $d,S\ge2$. Write $L=L_d(S)$ and let $F$ be a $(d-1)$-graph with $S$
+edges. We use hosts on exactly $n$ vertices. A host is a predicate on
+finite subsets, read only on $d$-sets. In \id{App.avoids} every list of
+$S$ distinct $(d-1)$-sets has fewer than $t$ common extensions outside
+their union. Thus a single host excludes all $F(t)$ simultaneously.
+The implication for embeddings is \id{App.excludes_cone}. The edges
+of the base may overlap.
+
+\paragraph{Grouping colours.}
+Let $t>h^SL$, with $h$ a fixed positive integer. In the union of any $h$
+colours, each list of base edges admits at most $h^S$ colour patterns
+on its extensions. Each pattern accounts for at most $L$ vertices.
+As in Section 13, first restrict to $n$ vertices and identify the colours
+with the cyclic group of order $q$. Translating a fixed $h$-set through
+this group counts each edge exactly $h$ times. Some translate gives at
+least $h\binom nd/q$ edges. For the diagonal Ramsey bound instead take
+a prime at most $hK$ and asymptotic to it. Divide its colours into $K$
+groups of size at most $h$. This gives the two bounds
+\[
+ \operatorname{ex}(n,F(t))\ge (h/d!-o(1))n^{d-1/S},\qquad
+ R_K^{(d)}(F(t))\ge (1-o(1))(hK)^S .
+\]
+See \id{App.extremal_lower} and \id{App.diagonal_lower}. When $d=2$,
+\id{App.ramsey_upper} gives the converse bound up to a constant by
+applying the matrix estimate to the largest class.
+
+
+\paragraph{Prescribing a pattern.}
+Let $J$ have $v$ vertices and $e$ edges, with $t>L$. Fix the host vertices
+before drawing the random linear functional $G$. For each injection
+of the $v$ vertices, asking that every image edge have colour zero
+imposes at most $e$ homogeneous linear conditions. These conditions
+can be dependent. If the probability of failure of the simultaneous
+extension property is at most $r$, the expected number of labelled
+copies, counting zero on failure, is at least
+\[
+                           (n)_v(q^{-e}-r).
+\]
+This is the averaging step of \id{App.many_injections}.
+A copy is specified by its image vertex set and its image edge family.
+This convention retains any isolated vertices of $J$. The fibre over
+each such copy has cardinality $|\operatorname{Aut}J|$, as verified in
+\id{App.copies_equiv} and \id{App.copies_eq_ncard_images}.
+
+\newpage
+\section{More edges at the same forbidden size}
+
+In Corollary 4(2) one can keep $t>L_d(S)$ and replace $S^2$ by the
+following integer $E=E(d,S)$, defined in \id{App.edgeBudget}. Put
+\[
+ A(b)=b(d-1)S+S+(d-1)S^2,\qquad T=(8d-4)S^2.
+\]
+For $P,w$ as in the article, take
+\[
+ E=\begin{cases}
+ T-A(2S+P+w)-3,& S\ge32,\ w\le4S,\\
+ 4dS^2-A(S)-2,&\text{otherwise}.
+ \end{cases}
+\]
+For every fixed $d$-graph $J$ with $e\le E$ the conclusion is
+\[
+ \operatorname{ex}(n,J,F(t))\ \ge\
+ \left(\frac1{|\operatorname{Aut}J|}-o(1)\right)n^{v-e/S}.
+\]
+
+
+\paragraph{Proof.}
+Keep $d,S$ fixed while $q$ tends to infinity. In the first case let
+$b=2S+P+w$. The factor multiplying $q^{-T}$ in the geometric estimate
+can be bounded by $1+b4^b\prod_i\delta_i$, a constant eventually at most
+$q$. The ambient union bound now gives $q^{A(b)+1-T}=q^{-E-2}$.
+Fixing a good vertex set as in Section 12 costs a factor of at most
+two. In the second case the full polynomial estimate gives
+$q^{-E-2}$ on the whole space. See \id{App.fixed_main} and
+\id{App.fixed_fallback}. Thus $r/q^{-e}\le 2/q^2$ in Section 14.
+Choosing $q$ just above $n^{1/S}$ and restricting the vertices first
+proves the claim (\id{App.counting_lower}).
+
+\paragraph{Size of the improvement.}
+In the first case $P\le S/10$, so $b\le6.1S$. In the second case
+$E=(2d+2)S^2-S-2$. In particular
+\[
+ E\ge4S^2,\qquad
+ \lim_{S\to\infty}\frac{E(d,S)}{S^2}
+     =8d-4-\frac{49}{16}(d-1).
+\]
+The limit uses $P/S\to1/16$ and $w/S\to0$. It is $143/16$ for graphs.
+See \id{App.budget_lower} and \id{App.budget_limit}.
+
+\paragraph{Cliques.}
+The lower bound applies throughout $2\le m\le2s$ by \id{App.large_cliques}.
+For $2\le m\le s+1$, \id{App.clique_order} gives the matching power. We
+count cliques through each neighbourhood, which avoids $K_{s-1,t}$,
+then use $\sum_x\deg(x)^s=O_{s,t}(n^s)$ and the power mean inequality.
+The extended lower bound alone gives no matching upper bound beyond
+$s+1$.
+
+
+
+\newpage
+\section{One moment bound for the full Ramsey range}
+
+Fix $s\ge2$ and $t>L_2(s)$. For every sufficiently large prime power $q$
+and $q\le M\le q^s/2$, there is a $K_{s,t}$-free graph on $M$ vertices
+whose adjacency matrix $A$ satisfies
+\[
+ X=A-q^{-1}(J-I),\qquad
+ \operatorname{tr}(X^{16})\le18\cdot16^{16}M^9/q^8.
+\]
+Here $J$ is the all-ones matrix. The declaration is
+\id{Off.controlled_graph}. Using the sixteenth moment in the argument
+of Chen, Liu, Yang and Ye (Lemma A.1 in the article's reference)
+will give enough room at $s=2$ as well.
+
+\paragraph{Uniformity on pairs.}
+First fix the vertex set as in Section 12 and restrict it to $M$ points.
+The probability that a random functional fails the simultaneous property
+is at most $2q^{-s^2-2}\le1/2$. For $s\ge32$ the vertex evaluations are
+independent on each set of at most $s$ points. For $2\le s<32$ the degree
+$8s^2$ in the full polynomial construction also permits interpolation
+on any sixteen points. In both regimes the colours on any sixteen
+distinct unordered pairs are jointly uniform, even if those pairs
+use more than sixteen vertices. Indeed the independence criterion
+of Lemma 11 for products of two evaluations only asks for independence
+on subsets of at most the number of products. Apply it with $d=3$
+to the pair products, then restrict a functional to the homogeneous
+piece of degree two. See \id{Off.paint_uniform}.
+
+
+\paragraph{Walks.}
+Use colour zero for the edges. In the trace expansion any loop gives
+zero. A walk traversing some unordered edge exactly once has expectation
+zero by independence and centring. A remaining walk with $j$ distinct
+edges has $j\le8$ and uses at most $j+1$ vertices. Labelling the vertices
+and recording the sixteen labels bounds the number of walks by
+$16^{16} M^{j+1}$. The absolute moment of a centred indicator at every
+order at least two is at most its variance, hence at most $1/q$.
+As $M\ge q$, the nine summands indexed by $0\le j\le8$ are each at most
+$16^{16} M^9/q^8$ in expectation. This proves \id{Off.moment_bound}.
+The trace is nonnegative by symmetry. Minimizing over the successful
+outcomes costs at most a factor of two (\id{Off.extract_graph}).
+
+\paragraph{Density.}
+Iterated Cauchy--Schwarz gives
+$(\mathbf1_U^{\mathsf T}X\mathbf1_U)^{16}\le
+|U|^{16}\operatorname{tr}(X^{16})$.
+For $R\ge2$ with $(4q)^{16}\operatorname{tr}(X^{16})<R^{16}$,
+every $U$ of size at least $R$ has a vertex of degree at least
+$|U|/(4q)$ in $U$. Otherwise the sum of the entries over $U\times U$
+is at most $-|U|^2/(4q)$, a contradiction (\id{Off.dense_of_trace}).
+
+
+\newpage
+\section{Three copies suffice for the lower bound}
+
+We give the integer parameters in \id{Off.lower}. Let $p=2^j$ for a
+sufficiently large integer $j$ and set
+\[
+ q=p^{64},\quad M=p^{64s}/2,\quad R=p^{36s+33},\quad
+ f=256sjq,\quad m=1024f .
+\]
+By Section 16 one can choose the graph with the required density
+property. Indeed the trace test reduces to
+$4^{16}\cdot18\cdot16^{16}<p^{16}$, true for $j\ge10$.
+The use of prime powers in Section 12 allows this exact sequence.
+
+\paragraph{Counting ordered independent sets.}
+Let $B$ count injections of an ordered $m$-set with independent image.
+A version of the argument of Kohayakawa, Lee, R\"odl and Samotij gives
+\[
+                 B\le m^f M^f R^{m-f}.
+\]
+To see this, scan vertices in a deterministic order, taking a vertex of
+maximum remaining degree at each step. Skip vertices outside the image.
+At a selected vertex record its identity and its position in the tuple.
+Remove it and all its remaining neighbours. Each selection while the
+remaining order is at least $R$ shrinks it by a factor at most
+$1-1/(4q)$. Stop at $f$ selections or when the remaining order is below
+$R$. The inequalities
+\[
+ (1-1/(4q))^{4q}\le1/2,\qquad M(1-1/(4q))^f\le1
+\]
+suffice. If the scan stops early the remaining tuple is already confined
+to fewer than $R$ vertices. Equivalently one can continue recording
+selections inside that set. See \id{Off.container_count} and
+\id{Off.shrink}.
+
+
+\paragraph{Relabelling.}
+Keep one copy fixed and randomly permute two more as in Alon and
+R\"odl. The expected number of common independent $m$-sets is
+$B^3/(m!(M)_m^2)$. We have $p^{64}\le f$ and eventually $m\le p^{65}$.
+Thus $m!\ge p^{64(m-f)}$ and $(M)_m\ge p^{(64s-1)m}$. In the comparison
+of powers of $p$ the exponent in the denominator exceeds the upper
+bound for the numerator by
+\[
+                     (2744+20396(s-2))f>0 .
+\]
+Some two permutations therefore eliminate every common independent
+$m$-set. Assign each covered edge to one covering copy and use the
+clique colour elsewhere. Extra forbidden colours can be left empty.
+The finite statements are \id{Off.shuffle_bound} and \id{Off.shuffle}.
+
+\paragraph{Interpolation.}
+Choose $j$ with $m_j\le n<m_{j+1}$. Since $m_{j+1}\le2^{65}m_j$ and
+$j\le\log n/\log 2$, we have
+$M\ge\tfrac12(\log 2/(2^{83}s))^s(n/\log n)^s$.
+This proves the lower bound for every sufficiently large $n$.
+
+
+\newpage
+\section{An upper bound by local occupancy}
+
+Here is the proof used in Lean for the upper bound of Alon and R\"odl.
+It uses the hard-core model. See Davies, Kang, Pirot and Sereni,
+\href{https://arxiv.org/pdf/2003.14361\#page=37}{\emph{Graph structure
+via local occupancy}, Section 5}, for the general method.
+
+\paragraph{An independence estimate.}
+Let $v=1-1/s$, $s\ge2$, $C\ge1$. Suppose that in every induced subgraph
+on $U$ the degree sum is at most $C|U|^{1+v}$. For an $N$-vertex graph
+with $\log N\ge32Cs$, \id{Hard.independence_bound} gives
+\[
+                     \alpha\ge N^{1/s}\log N/(256Cs).
+\]
+Retain at least $N/2$ vertices of degree at most $D=2CN^v$ and let $Y$
+be their set. Put $a=1/(2CD^v)$ and $b=(\log D)/(2s)$.
+Then $a\le1$, $4sb\ge\log N$ and $2be^b\le aD$.
+For the last inequality use $b\ge8C$, so $4Cb\le b^2/2\le e^b$.
+
+\paragraph{Local calculation.}
+Give each independent set $I\subseteq Y$ weight $a^{|I|}$.
+Write $Z(U)$ for the sum of weights on $U$. If $|U|\le D$, the
+weighted mean size on $U$ is at least $a|U|/4$. Indeed the inclusion
+probability $p_x$ equals $a$ times the probability that neither $x$
+nor a neighbour is chosen. Thus $p_x\le a$ and
+$p_x\ge a(1-p_x-\sum_{y\sim x}p_y)$ within $U$. Sum over $x$ and
+use $a\sum_{x\in U}\deg_U(x)\le|U|/2$ (\id{Hard.sparse_mass}).
+
+Condition outside the closed neighbourhood of $x$ in $Y$. The remaining
+choices are $x$ alone, of weight $a$, or an independent set in the
+unblocked neighbours $U$, of total weight $Z(U)$. If $a|U|\ge b$, the
+conditional expected number of chosen neighbours is at least $b/8$,
+since $Z(U)\ge1$. Otherwise $Z(U)\le e^b$ and $D$ times the conditional
+inclusion probability of $x$ is at least $b$. Sum these bounds over $x$.
+Each chosen vertex is counted with weight at most $2D$. Hence some
+independent set has size at least $b|Y|/(16D)$, as required.
+
+\paragraph{The Ramsey number.}
+In a colouring avoiding $K_{s,t}$ in its first $K$ colours, their union
+satisfies the degree estimate by Section 13, with $C$ depending only on
+$K,s,t$. An independent set gives a clique in the last colour. Inverting
+the last bound and using Section 17 gives
+$r_K(K_{s,t};K_n)=\Theta_{K,s,t}((n/\log n)^s)$ for $K\ge3$ and
+$t>L_2(s)$. The declaration \id{Off.ramsey_order} uses the least order
+forcing a monochromatic copy, as verified in \id{Off.below_number}.
+
+
+
+
+\newpage
+\section{A local condition on the prescribed rows}
+
+The number of row lists in Section 11 can be replaced by a local count.
+Let $\mathcal W$ be any family of injections from $[s]$ to $[m]$. Suppose
+\[
+  \bigl|\{r\in\mathcal W:r(j)=i\}\bigr|\le\Delta
+               \quad(j\in[s],\ i\in[m]).
+\]
+Take $q\ge2^{40}$, $s\ge2$ and $T\ge2s^2$. Use $w,D,b,L$ as in Section 11.
+There is a set $Y$ of size at least $(1-q^{-1/2})q^s$ with the following
+property. For \emph{every} $m,\mathcal W$ with $\Delta\le q^{T/2}$ there
+is an array on $[m]\times Y$ in which each word on any list in
+$\mathcal W$ occurs at most $L$ times (\id{Sided.local_array}).
+
+\paragraph{Fixing the common randomness.}
+Draw the terminal equations $z$ and an ordered tuple of $s$ independent
+row polynomials. The probability that some word exceeds the bound is
+at most $p_0=q^s(q^{-2T}+b4^bDq^{-T})$. The probability of too few
+columns is at most $1/q$. Thus there is one $z$ giving enough columns
+and conditional failure probability $p\le2p_0$. Fix it now, before
+choosing the family. This step makes the dependence on rows local.
+
+\paragraph{Overlapping lists.}
+Draw all $m$ row polynomials independently. The bad event for a list
+is independent of the joint avoidance of any family of disjointly
+supported lists, where disjointness is required only from that list.
+Each list meets at most $M=s^2\max(1,\Delta)$ lists, including itself.
+The estimate \id{Sided.local_cost} gives $4Mp\le1$. Indeed
+\[
+          8s^2(1+b4^bD)\le2^{10T}\le q^{T/4},\qquad s\le T/4 .
+\]
+For the first inequality one has $b4^bD\le 2^{2T+2s+4u+7v}$ as in
+Section 11. Adding $2s+4$ to this exponent costs at most $10T$ in
+total. Use $u\le\lfloor3T/4\rfloor$ and $v\le\lfloor(T+1)/2\rfloor$,
+checking $8\le T<15$ separately with $s=2$.
+
+\paragraph{Local lemma.}
+For any set $J$ of events write $A_J$ for their joint avoidance.
+Induct on $|J|$ to show $2M\,\Pr(E\cap A_J)\le\Pr(A_J)$ for any event
+$E$ in the list family. Let $F\subseteq J$ be the events supported
+away from $E$. If $F\ne J$, the induction bound for $A_F$ and a union
+bound over $J\setminus F$ give $\Pr(A_J)\ge\Pr(A_F)/2$. The same
+inequality is immediate for $F=J$. Independence gives
+$\Pr(E\cap A_J)\le p\Pr(A_F)$, proving the induction step, including
+the empty case. Adding the events one at a time gives positive
+probability of avoiding them all (\id{Sided.local_lemma}).
+
+
+\newpage
+\section{Row degrees and partite copies}
+
+Write $x=n^{1/s}$, $T=\lceil2as^2\rceil$, $L=L_{\rm side}(a,s)=2^{s+w}D$.
+Given $\varepsilon>0$, there is one $X$ such that for $s\ge2$, $a\ge1$,
+$x\ge X$ and $\Delta\le n^{as}$ the following holds. Let
+$0\le h_i\le x$ be integers with
+\[
+                 L\prod_{j=1}^s h_{r(j)}<t\quad (r\in\mathcal W).
+\]
+There is a binary $m\times n$ matrix in which each list from
+$\mathcal W$ has fewer than $t$ common ones, and row $i$ has at least
+$(1-\varepsilon)h_i n^{1-1/s}$ ones (\id{Sided.local_uniform}).
+There is no further restriction on $m$.
+
+\paragraph{Selection.}
+Use the prime $q$ just above $x$ as in Section 13. Then
+$n^{as}\le q^{T/2}$. Keep $\min(n,|Y|)$ columns of the array from
+Section 19. In row $i$ choose $h_i$ colours covering at least $h_i/q$
+of these columns, by averaging over cyclic translates of a set of
+$h_i$ colours. Pad with zero columns as needed. Common ones of a list
+are covered by at most $\prod_j h_{r(j)}$ words. The row bound follows
+from $\min(n,|Y|)\ge(1-q^{-1/2})n$ and $q/x\to1$.
+
+\paragraph{All lists.}
+Taking every injection and $h_i=h$ gives
+\[
+ z(m,n;s,t)\ge (1-\varepsilon)hmn^{1-1/s}
+ \quad\text{if } m^{s-1}\le n^{as},\quad h^sL<t,\quad 0\le h\le x.
+\]
+Indeed one prescribed position leaves at most $m^{s-1}$ completions.
+For $a=1$ the range includes $m$ up to $n^{s/(s-1)}$ at the same
+sufficient threshold (\id{Sided.local_z}).
+
+\paragraph{Corollary 7.}
+Give the base $s$ distinct transversal edges in parts of sizes $u_i$.
+In the host, take a row for every transversal tuple in parts of sizes
+$v_i$, with the $n$ columns as the last part. Use the ordered images
+of the edges under all part-respecting injections. Prescribing one
+image fixes a vertex in each part. Hence
+$\prod_i v_i^{u_i-1}\le n^{as}$ suffices. The original condition
+$\prod_i v_i^{u_i}\le n^{as}$ also suffices by counting all maps.
+Taking $h_i=h$ gives at least
+$(1-\varepsilon)h\,n^{1-1/s}\prod_i v_i$ edges and excludes the
+specified cone (\id{Sided.partite_local}). For example the four edges
+of $K_{2,2}$ allow $v_1=v_2=n^2$ at $a=1$, since the local count is
+at most $n^4$ while the original bound on the map count gives $n^8$.
+
+
+
+\newpage
+\section{A sufficient threshold for every edge budget}
+
+Keep $d\ge2$ fixed. The larger-pattern assertion in Section 7 of the
+article keeps the exponential base $\Lambda$ when $E=o(S^3)$.
+Here is a version with an explicit threshold for any integer $E\ge0$.
+The next section gives a sharper asymptotic estimate at the cubic scale.
+
+\paragraph{Parameters.}
+For $S\ge800d$, write $T_0=(8d-4)S^2$ and take
+\[
+  F_*=\begin{cases}0&100E\le S^3,\\ E&100E>S^3,\end{cases}
+  \qquad T=T_0+E+F_* .
+\]
+Set $u=\lceil\sqrt{6T/S}\rceil$, $v_*=\lceil(24T)^{1/4}\rceil$,
+$w=2u+v_*$, $P=\lceil S/16\rceil$, $R=\lceil S/4\rceil$,
+$b=2S+P+w$. Define
+\[
+ L(S,T)=\left\lfloor 2^b(3/2)^R(5/6)^P \prod_{i=1}^w\delta_i
+                              \right\rfloor .
+\]
+For $t>L(S,T)$ the counting lower bound in Section 15 holds for
+each fixed $d$-graph $J$ with at most $E$ edges
+(\id{App.flexible_counting}). In fact, for $S\ge32$ any $T\ge T_0$
+suffices if $E+A(b)+3\le T$ (\id{App.counting_at}).
+
+\paragraph{Proof.}
+The deletion estimate needs $w\ge21\sqrt S$, which follows from
+$T\ge T_0\ge12S^2$. The relations among $B,R,P$ are unchanged.
+For fixed parameters, Lemma 6 and the argument in Section 15 require
+only $E+A(b)+3\le T$. In particular $w\le4S$ is unnecessary here.
+
+The scale estimates with $a=T/(2S^2)$ give
+\[
+  3w\le80\sqrt{T/(2S)},\qquad L(S,T)\le
+     \Lambda^S 2^{80\sqrt{T/(2S)}} .
+\]
+Since $50T\le S^3+100F_*$, we obtain
+$9Sw^2\le64S^3+6400F_*$. Using $4wS\le w^2+4S^2$ yields
+$36S^2w\le144S^3+6400F_*$. As $6400(d-1)\le36S$, this gives
+$w(d-1)S\le4(d-1)S^2+F_*$. Substitute $P\le S$ and $S+3\le4S^2$
+in $A(b)$ to conclude (\id{App.flex_room}).
+
+For $E=o(S^3)$ one eventually has $F_*=0$. The extra exponent is
+$O_d(\sqrt{S+E/S})=o(S)$, so any base strictly above $\Lambda$
+suffices eventually (\id{App.subcubic_level}).
+
+
+\newpage
+\section{Counting on the cubic scale}
+
+For $c\ge0$ put
+\[
+                    B(c)=\Lambda\,2^{6\sqrt{6c}}.
+\]
+If $E(S)/S^3\to c$, every real $\beta>B(c)$ gives the following
+conclusion for fixed $d\ge2$ and all sufficiently large $S$.
+For $t\ge\beta^S$ and a $d$-graph $J$ on $v$ vertices with
+$e\le E(S)$ edges, there are $n$-vertex $d$-graphs avoiding
+\emph{all} cones $F(t)$ with $S$ base edges and containing at least
+\[
+                 \left(\frac1{|\operatorname{Aut}J|}-o(1)\right)
+                        n^{v-e/S}
+\]
+copies of $J$. Here $n\to\infty$ after $d,S,t,J$ are fixed. The
+host can depend on $J$. The assertion is a lower bound and is most
+informative when $v-e/S>0$. See \id{App.cubic_counting}.
+
+\paragraph{Proof.}
+By continuity take $r>c$ with $B(r)<\beta$ and put
+$T=\lceil rS^3\rceil$. Now $u/S\to\sqrt{6r}$,
+$v_*/S\to0$, $w/S\to2\sqrt{6r}$ and $b=O_r(S)$.
+Consequently $A(b)=O_{d,r}(S^2)$ and $E(S)+A(b)+3\le T$ eventually.
+This is the general criterion of Section 21.
+
+Keeping the individual terms of the terminal product estimate and
+the two bits for rounding $P,R$ gives
+\[
+             L(S,T)\le\Lambda^S\,2^{3w+3v_*+2+2\log_2 T}.
+\]
+The exponent of two divided by $S$ tends to $6\sqrt{6r}$. Hence
+$L(S,T)<\beta^S$ for all sufficiently large $S$. This proves the
+claim. The bound on the base is sufficient, with no optimality claim.
+
+\paragraph{An integral example.}
+Take $c=1/384$. Then $6\sqrt{6c}=3/4$ and
+\[
+          B(c)^{16}=36\,238\,786\,560\cdot2^{12}<8^{16}.
+\]
+For each fixed $d$, \id{App.base_eight_counting} therefore gives
+the conclusion for large $S$ if $384e\le S^3$ and $t\ge8^S$.
+The test \id{Verification.cubic_graphs} specializes to $d=2$,
+$t=8^S$ and $e=\lfloor S^3/384\rfloor$. The lower-order term in the
+sufficient threshold of the article cannot simply be discarded on
+this scale. Here the argument uses the separate allowance $r-c>0$
+to cover the cost of all lists, while $\beta-B(r)>0$ absorbs the
+subexponential factors.
+
+
+
+\newpage
+\section{A single vertex set for all parts}
+
+The smaller threshold in Section 7 of the article follows by using
+the same retained set $U$ as the labels in each of $d$ disjoint parts.
+This gives a uniform definition of the colour of a transversal and
+requires only one application of the deletion estimate.
+
+\paragraph{A finite colouring.}
+Take $1\le J\le S$, $T=(8d-4)S^2$, $S\ge32$ and $w=2u+v_*\le2S$.
+Replace $P,R$ by $\lceil J/16\rceil,\lceil J/4\rceil$ and put
+$b=2S+P+w$. Use the width
+\[
+             L_J=\left\lfloor 2^b(3/2)^R(5/6)^P\prod_i\delta_i
+                         \right\rfloor .
+\]
+Write $H$ for the main polynomial space and $\varphi(x)\in H^*$
+for evaluation at $x$. By Section 6, with failure probability
+at most $36/\sqrt q+1/q$ including the cone condition, we obtain
+a set $U$ of size $(1+O(q^{-1/2}))q^S$ such that any $J$ or fewer
+distinct labels give independent evaluations. Choose independent
+uniform $G_a\in\K$ for $a\in H^d$ and colour the tuples by
+\[
+             \chi(x)=\sum_{a\in H^d}G_a
+                          \prod_j\varphi(x_j)(a_j).
+\]
+The large coefficient space here just represents a linear functional
+on a tensor product.
+
+\paragraph{Specialization.}
+Fix a missing coordinate $p$ and $S$ distinct partial tuples $E_i$
+on the other coordinates. Suppose each coordinate uses at most $J$
+labels from $U$. Then the linear map from $G$ to the $S$ polynomials
+in $H$ obtained by leaving coordinate $p$ free is onto. Indeed for
+a chosen row $i$, pick each $a_j$, $j\ne p$, to take value one on
+the label $E_{ij}$ and zero on all other labels in that coordinate.
+The product singles out row $i$. Set $a_p$ to any desired polynomial
+and add these assignments for all rows (\id{Partite.tensor}).
+
+
+The resulting tuple is uniform on $H^S$, also after subtracting
+prescribed constants. Take a union over ambient lists for which this
+map is onto. Allowing an unused entry at $p$, all choices of $p$,
+lists and words number at most $q^{bdS+S+1}$ for $q\ge d$.
+This family is fixed before exposing the vertex equations. Since
+$b\le5S$ and $bdS+S+4\le T$, Section 15 bounds the joint probability
+of a good cone and any violation by $q^{-2}$ for large $q$.
+Hence one can simultaneously keep enough vertices and bound by $L_J$
+the completions of every such list in every prescribed word.
+
+\newpage
+\section{Excluding all embeddings of a partite base}
+
+Let $F$ be a $(d-1)$-graph with $S\ge2$ edges. In every colouring
+with $d-1$ colours in which each edge meets every colour, suppose
+each colour is used on at most $J$ non-isolated vertices, $1\le J\le S$.
+
+For a complete partite base with nonempty parts this is equivalent to
+all part sizes being at most $J$, since vertices from different parts
+occur together in some edge (\id{Partite.complete_iff}).
+
+\paragraph{Bound.}
+Use $L_J$ from Section 23 when $S\ge32$ and $w\le2S$, and $L_d(S)$
+otherwise. For positive integers $h,t$ with $h^S L_J<t$,
+\[
+          \operatorname{ex}(n,F(t))\ \ge\
+          \bigl(h\,d^{1/S-d}-o(1)\bigr)n^{d-1/S}.
+\]
+All parameters other than $n$ are fixed. A single host works for all
+bases satisfying the stated condition (\id{Partite.smaller}).
+
+\paragraph{Proof.}
+Take $k=\lfloor n/d\rfloor$ labels in each part, choosing
+$q\sim k^{1/S}$ from above with enough labels as in Section 13.
+By averaging choose $h$ colours containing at least $hk^d/q$
+transversals. Their images are distinct edges on $dk$ vertices.
+Add the remaining vertices as isolates. In any embedding, one base
+edge fixes the part of every apex. The other $d-1$ parts thus colour
+the base, so each contains at most $J$ labels on the base edges.
+They define distinct partial tuples since the embedding is injective.
+Section 23 gives at most $h^S L_J$ possible apices, a contradiction.
+This proves the claim with no prescribed part for any vertex of
+the forbidden copy (\id{Partite.excludes}). For the exceptional
+parameters use Section 14 and $1/d!\ge d^{1/S-d}$.
+
+
+\paragraph{Interpolation.}
+For a constant $C'_d$ independent of $S,J$,
+\[
+                   L_J\le4^{S-J}\Lambda^J 2^{C'_d\sqrt S}.
+\]
+Indeed apply the rounding estimate with $J$ and the scale estimate
+with $S$. In the exceptional range $S<32$ or $w>2S$, one has
+$S\le80\sqrt{4d-2}\sqrt S$, so the extra factor
+$(\Lambda/4)^{S-J}\le 2^S$ in the unrestricted bound can be absorbed.
+Consequently if $J/S\to\rho$, every base strictly above
+$4(\Lambda/4)^\rho$ suffices eventually for $h=1$
+(\id{Partite.level_rate}). In particular the sufficient exponential
+base is at most four for $J=o(S)$. This concerns the threshold for $t$.
+The exponent of $n$ in the extremal lower bound is still $d-1/S$.
+
+
+\newpage
+\section{The order of a complete multipartite count}
+
+Let $d=r+1\ge2$. Write $K(u,a)$ for the complete $d$-partite
+$d$-graph with class sizes $u_1,\ldots,u_r,a$, and $K(s,t)$
+for the forbidden graph with class sizes $s_1,\ldots,s_r,t$.
+All sizes are fixed positive integers. Put
+\[
+ S=\prod_{i=1}^r s_i\ge2,\qquad e=a\prod_{i=1}^r u_i,\qquad
+ v=a+\sum_{i=1}^r u_i,\qquad p_i=a\prod_{j>i}\frac{u_j}{s_j}.
+\]
+The following condition allows equality at every step:
+\[
+                u_i\le s_i\quad\text{and}\quad p_i\le s_i
+                         \qquad(1\le i\le r).
+\]
+If the parts can be ordered this way and $t>L_d(S)$, then
+\[
+ \operatorname{ex}(n,K(u,a),K(s,t))=\Theta(n^{v-e/S}).
+\]
+The host is an ordinary simple $d$-graph and copies need not be
+induced. The upper bound holds for any $t\ge1$.
+See \id{Multi.allowed}, \id{Multi.upper} and \id{Multi.box_order}.
+
+\paragraph{Comparison.}
+This proves the order estimate used in Section 7 of the article.
+In \href{https://arxiv.org/pdf/1612.01363\#page=8}{Ma, Yuan and Zhang,
+Lemma 3.1}, the upper bound has a sharper leading coefficient under
+$ a<s_1\le\cdots\le s_r$ and $u_i\le s_i$.
+Here $p_i\le a$, so even $a\le\min_i s_i$ suffices in the matched
+case (\id{Multi.matched_order}). Our argument retains the contribution
+of small common degrees, which can be of leading order at equality.
+
+\paragraph{Two tests.}
+The pair $K(2,2,2)$ versus $K(2,2,t)$ has $S=4$ and exponent $4$.
+For $K(2,4,3)$ versus $K(2,6,t)$ only one counted class has size at
+most two, so no matching satisfies both $u_i\le s_i$ and $a\le\min_i s_i$.
+But $p_2=3\le6$ and $p_1=2\le2$. The exponent is $9-24/12=7$.
+These examples check the criterion at the stated sufficient thresholds,
+without claiming they are the smallest possible thresholds.
+
+\paragraph{Lower bound.}
+From $p_1\le s_1$ we get $e\le u_1S\le S^2$. Thus Section 15 gives
+at least $(1/|\operatorname{Aut} K(u,a)|-o(1))n^{v-e/S}$ copies,
+since $K(s,t)$ is a cone on a base with $S$ edges (\id{Multi.lower}).
+
+
+\newpage
+\section{A factorial moment argument including the endpoint}
+
+Count injective maps preserving edges. Passing to unlabelled copies
+divides their number by the order of the automorphism group. For the
+upper bound we may keep the labelled count. When there are no paired
+parts, the forbidden graph consists of $t$ singleton edges. At most
+$t-1$ vertices are active, giving $O(1)$ injections as required.
+
+\paragraph{Peeling one pair.}
+Suppose we are adding the pair $(b,s)=(u_i,s_i)$ to the classes
+already treated, those with indices $j>i$ and the class of size $a$.
+Write $v'$ for their total size and $p=p_i$ for the exponent deducted
+at the previous step. For each injection $f$ of these $v'$ vertices,
+let $D_f$ count vertices outside its image extending every image edge
+of the smaller counted graph to an edge of the host. The required
+count is $\sum_f (D_f)_b$, with $(D)_b$ the falling factorial.
+
+Instead count an ordered injection of $s$ such vertices. For each
+of at most $n^s$ choices, the common link cannot contain the smaller
+forbidden graph. Indeed each of its vertices belongs to an edge, so
+its embedding into the common link avoids the chosen vertices, and
+putting them back would give the original forbidden graph. Thus
+\[
+                       \sum_f(D_f)_s\le C n^{v'-p+s}.
+\]
+These counts are \id{Multi.degree_count}, \id{Multi.link_count}
+and \id{Multi.link_zero} after permuting parts by \id{Multi.peel}.
+
+\paragraph{Scaling.}
+Set $z=n^{1-p/s}\ge1$. Since $b\le s$,
+\[
+ (D)_b\le D^b\le z^b(1+(D/z)^s),\qquad
+ D^s\le(2s)^s+2^s(D)_s .
+\]
+For the last inequality split at $D=2s$. There are at most $n^{v'}$
+injections. Using $z^s=n^{s-p}\ge1$ gives
+\[
+          \sum_f (D_f)_b\le(1+(2s)^s+2^sC)\,n^{v'+b-pb/s}.
+\]
+The deducted exponent is now $pb/s$, exactly the value required
+for the next step. This proves the upper bound even when $z=1$
+(\id{Multi.moment}, \id{Multi.inductive_bound}).
+
+
+
+
+\newpage
+\section{Counting at the smaller partite threshold}
+
+Use the main range $S\ge32$, $w\le2S$ of Section 23, with
+$1\le J\le S$. Let $D$ be any fixed $d$-partite $d$-graph with
+$v$ vertices and $e\le S^2$ edges, and write $p=v-e/S$.
+For each fixed integer $h\ge1$ and $t>h^S L_J$, a single
+$n$-vertex $d$-graph avoiding all the cones of Section 24 has at least
+\[
+            \left(\frac{h^e\,d^{-p}}{|\operatorname{Aut}D|}
+                        -o(1)\right)n^p
+\]
+copies of $D$ (\id{Partite.partite_counting}).
+The host may depend on $D$. All the restrictions on the sizes of
+colour classes concern the forbidden bases.
+
+\paragraph{Keeping the error small.}
+In Section 23 the exponent paid in the union bound is $bdS+S+1$,
+where $b\le5S$. There is room for a further $S^2$ in the estimate:
+\[
+                S^2+bdS+S+4\le (5d+2)S^2\le T .
+\]
+Hence the joint probability there is at most $q^{-S^2-2}$
+for large $q$. With probability at least $1/2$ over the
+vertex equations the cone, size and independence tests succeed.
+Fix a successful choice with conditional probability of any violation
+over $G$ at most $2q^{-S^2-2}$ (\id{Partite.part_draw}).
+
+\paragraph{A palette containing zero.}
+Take any $h$-element subset $C$ of the field containing zero.
+Choose one transversal colouring of $D$ and any injection of its
+vertices into the label set. The $e$ colours on its edges are a
+linear image of the random coefficient vector $G$ of Section 23.
+If the rank is $e$, the probability all belong to $C$ is $(h/q)^e$.
+At smaller rank the all-zero event alone has probability at least
+$q^{1-e}\ge(h/q)^e$ as soon as $q\ge h^e$.
+This explains why the estimate needs no independence assumption
+on these $e$ edges (\id{App.palette_lower}). The case $e=0$ uses
+the unique empty word.
+
+
+\newpage
+\section{Labels, images and balanced classes}
+
+\paragraph{Counting injections.}
+As before choose $k=\lfloor n/d\rfloor$ and a prime $q\sim k^{1/S}$
+so that the retained set has size at least $k$. Restrict to $k$ labels
+and form the $d$ parts by using these same labels in each part.
+Each successful injection of the $v$ vertices into the labels defines
+an embedding in the host by using the fixed colouring of $D$ for its
+part coordinates. Distinct injections give distinct embeddings.
+This discards embeddings in which two vertices in different parts use
+the same label, which is harmless for a lower bound.
+
+By Section 27 the expected number of successful injections, counted
+as zero on a bad draw of $G$, is at least
+\[
+           (k)_v\big((h/q)^e-2q^{-S^2-2}\big)
+                        =(h^e-o(1))k^{v-e/S}.
+\]
+Thus some good choice gives this many labelled copies.
+The exclusion argument in Section 24 still works for this choice
+of $h$ colours. Dividing by $|\operatorname{Aut}D|$ and using
+$k/n\to1/d$ proves the result. The transfer works for every real $p$,
+even when the resulting lower estimate tends to zero.
+See \id{Partite.many}, \id{Partite.occurrences_limit},
+\id{Partite.occurrence_le} and \id{Partite.floor_scale}.
+
+\paragraph{Complete patterns.}
+For $K(u,a)$ in Section 25, take $J=\max_i s_i$ and $h=1$.
+Every complete pattern is partite and the condition in that section
+gives $e\le S^2$. We obtain the same order $\Theta(n^{v-e/S})$
+for every $t>L_J$. In the exceptional range $L_J=L_d(S)$
+this already follows from Section 25 (\id{Multi.partite_order}).
+
+For instance take $d=3$ and $s_1=s_2=u_1=u_2=a=m\ge2$.
+Here $S=m^2$, $e=m^3$ and the exponent is $2m$.
+For any fixed $\beta>4$ and all sufficiently large $m$, the order
+estimate holds for every fixed integer $t\ge\beta^{m^2}$. Indeed
+$J/S=1/m\to0$ in Section 24. The limit in $n$ is taken after fixing
+$m$ and $t$. The example \id{Verification.balanced_three} checks
+the exact exponent and threshold condition for every $m\ge2$.
+
+
+
+
+\newpage
+\section{Counting with a growing palette}
+
+Let $D$ be any fixed $d$-graph on $v$ vertices with $e$ edges.
+There is no upper bound on $e$ in this section. Fix $S\ge2$ and
+$d\ge2$, put $p=v-e/S$ and $L=L_d(S)$. For every $\epsilon>0$
+there are $H,N$ such that for all $n\ge N$, $h\ge H$, $h^S\le n$
+and $t>h^SL$, a single $d$-graph avoiding the cones of Section 14
+contains at least
+\[
+       \left(\frac1{|\operatorname{Aut}D|}-\epsilon\right)h^e n^p
+\]
+copies of $D$ (\id{App.growing_palette}).
+
+\paragraph{Deleting colours.}
+Start with any simultaneous colouring using $q$ colours from
+Theorem 3. Initially all $(n)_v$ injections of $D$ are alive.
+An injection survives if all colours on its edges are kept.
+With $j$ colours left each surviving injection uses at most $e$,
+so there is a colour whose deletion costs at most an $e/j$ fraction
+of the survivors. Repeating down to $h\ge e$ leaves at least
+\[
+                      (n)_v\frac{(h)_e}{(q)_e}
+\]
+injections. Colours may repeat on different edges
+(\id{App.prune}, \id{App.prune_ordinary}).
+For any small $\delta>0$ choose $n^{1/S}\le q\le
+(1+\delta)^2n^{1/S}$ as in Section 13. Then $(h)_e/h^e\to1$
+as $h\to\infty$ and $(n)_v/n^v\to1$ as $n\to\infty$.
+Use $(q)_e\le q^e$, divide by the automorphism order and apply
+the exclusion bound $h^SL$. The cutoffs in $h,n$ are independent
+of each other.
+
+\paragraph{Partite version.}
+Under the main hypotheses of Section 27, with $D$ partite, use $k$
+in place of $n$ and take $h^S\le k$. Replace the coefficient inside
+the parentheses by $d^{-p}/|\operatorname{Aut}D|-\epsilon$ and $L$
+by $L_J$. For $e\le S^2$ the lower bound is uniform for \emph{every}
+positive $h$ in this range. Indeed the finitely many smaller $h$
+are covered by Section 27, taking $t=h^S L_J+1$ and then using
+monotonicity (\id{Partite.counting_uniform}).
+
+\newpage
+\section{Matching the dependence on the forbidden size}
+
+Assume the successive inequalities of Section 25, put $J=\max_i s_i$
+and take $L_J$ as in Section 24. Uniformly over the integers
+$L_J<t\le n$, we have
+\[
+       \operatorname{ex}(n,K(u,a),K(s,t))
+           =\Theta\!\left(t^{e/S}n^{v-e/S}\right).
+\]
+The two positive constants and the cutoff in $n$ depend only on the
+fixed class sizes $u,a,s$ (\id{Multi.uniform_order}).
+
+\paragraph{Upper bound.}
+In Section 26 take the inductive estimate to be
+$C\,t^p n^{v'-p}$, where $p$ is the current deduction.
+The initial bound on injections of $a$ singletons is at most $t^a$.
+The moment of order $s$ is now at most $C\,t^p n^{v'-p+s}$.
+Replace the scale by
+\[
+                  z=t^{p/s}n^{1-p/s}\ge1 .
+\]
+The two inequalities in Section 26 give the next
+estimate with the factor $t^{pb/s}$. The recurrence for $C$ is unchanged
+(\id{Multi.moment_uniform}, \id{Multi.inductive_uniform}).
+
+\paragraph{Lower bound.}
+Write $L=L_d(S)$ for the unrestricted threshold. For all sufficiently
+large $t\le n$, choose the largest $h$ with
+$h^S(L+d+1)\le t$. Then $h^S\le n/d$ and
+$t<(2h)^S(L+d+1)$. Section 29 gives the desired order with constants
+independent of $t$ (\id{App.density_choice}, \id{Multi.growing_box}).
+For the bounded range $L_J<t<T$ use just the construction at $L_J+1$
+from Section 28. It excludes every larger forbidden graph. Decrease
+its constant by a factor $(T+1)^{e/S}$ and take the smaller of the
+two positive constants (\id{Multi.uniform_of_first}).
+
+\paragraph{Examples.}
+The second test in Section 25 now gives $\Theta(t^2 n^7)$.
+The balanced case of Section 28 gives $\Theta(t^m n^{2m})$.
+Here $m$ is fixed before $n$ grows. Compare
+\href{https://arxiv.org/pdf/2510.07997v3\#page=4}{Chen, Liu, Yang and Ye,
+Corollary 1.8} for a fixed forbidden pattern under additional size
+conditions. No assertion of priority for the individual examples
+is intended.
+
+
+
+
+\newpage
+\section{A leading coefficient in the logarithmic range}
+
+In the setting of Section 25, put $D=K(u,a)$, $P=e/S$ and
+$A=|\operatorname{Aut}D|$. Fix the class sizes $u,a,s$.
+For every $\epsilon>0$ there is a constant $C$ such that for all
+large $n$ and all integers $C\log n\le t\le n$,
+\[
+ (1-\epsilon)\,\frac{t^P n^{v-P}}{A}\ \le\
+ \operatorname{ex}(n,D,K(s,t))\ \le\
+ (1+\epsilon)\,\frac{t^P n^{v-P}}{A}.
+\]
+Thus the relative error tends to zero if $t/\log n\to\infty$.
+The constant $C$ can depend on $\epsilon$.
+Section 30 gives the order for smaller $t$ down to its stated
+threshold. See \id{Multi.logarithmic}.
+
+\paragraph{More generally.}
+Suppose $u_i\le s_i$ for each $i$. For some $0\le\gamma<1$ assume
+\[
+           (1-\gamma)p_i\le s_i
+                           \qquad\text{whenever } u_i<s_i,
+           \qquad p_i=a\prod_{j>i}\frac{u_j}{s_j}.
+\]
+Then the same pair of estimates holds for
+$C\max\{\log n,n^\gamma\}\le t\le n$
+(\id{Multi.admissible}, \id{Multi.leading}).
+At an index with $u_i=s_i$ the two factorial moments coincide,
+so the size of $p_i$ does not matter there.
+
+For instance, counting $K(1,2,3)$ against $K(2,2,t)$ has
+$p_1=p_2=3$ and $P=3/2$. The condition holds with $\gamma=1/3$.
+In particular, if $t/n^{1/3}\to\infty$ and $t\le n$, the leading
+term is $t^{3/2}n^{9/2}/A$ (\id{Verification.power_range}).
+
+\paragraph{Fixed forbidden size.}
+If $a<t$ and $p_i<s_i$ whenever $u_i<s_i$, the upper bound for
+fixed $t$ is
+\[
+                  \left(\frac{((t-1)_a)^{P/a}}{A}+o(1)\right)n^{v-P}.
+\]
+This includes the hypotheses of Ma, Yuan and Zhang in Section 25
+with $t>a$. Each permutation within a class preserves the edges, so
+$A\ge a!\prod_i u_i!$. The falling factorial keeps the exact count
+at the final singleton step (\id{Multi.fixed_factorial}).
+
+\newpage
+\section{Retaining the constant in the upper bound}
+
+\paragraph{Moment comparison.}
+For $1\le b\le s$, suppose there are at most $N$ nonnegative
+integers $D_i$ and $\sum_i(D_i)_s\le Nz^s$ for $z>0$. Then
+\[
+                         \sum_i(D_i)_b\le N(z+s)^b .
+\]
+To see this, put $x_i=(D_i-s)_+/z$ and $\theta=z/(z+s)$.
+Then $x_i^s\le(D_i)_s/z^s$, so $\sum_i x_i^s\le N$. Convexity
+and weighted arithmetic--geometric mean give
+\[
+ \frac{(D_i)_b}{(z+s)^b}\le
+ (\theta x_i+1-\theta)^b
+ \le\theta x_i^b+1-\theta
+ \le \theta(b/s)x_i^s + 1-\theta(b/s).
+\]
+Sum over $i$ (\id{Multi.sharp_moment}).
+
+
+\paragraph{Uniform induction.}
+At the singleton step use any $y>0$ with $(t-1)_a\le y^a$.
+Use Section 26 with $p=p_i$, $s=s_i$, $b=u_i$ and
+$z=y^{p/s}n^{1-p/s}$. Given $\epsilon>0$, take $0<\delta\le\epsilon$
+so small that $(1+2\delta)^b\le1+\epsilon$. The preceding step gives
+an upper bound $(1+\delta)n^{v'}z^s$ on the moment of order $s$.
+If $b=s$, this suffices as it stands. Otherwise require $z\ge s/\delta$
+and apply the comparison at $(1+\delta)z$. Its conclusion is at most
+\[
+      n^{v'}((1+\delta)z+s)^b\le (1+\epsilon)n^{v'}z^b.
+\]
+Taking the maximum of the finitely many cutoffs gives a single
+$R\ge1$ required at steps with $u_i<s_i$ (\id{Multi.sharp_count}).
+
+\paragraph{Checking the scales.}
+Use $y=t$ in Section 31. For $p\le s$, $z\ge t$ as $t\le n$.
+For $p>s$, the conditions $t\ge Rn^\gamma$ and
+$(1-\gamma)p\le s$ give
+$z\ge R^{p/s}n^{1-(1-\gamma)p/s}\ge R$.
+For the fixed case take $y=((t-1)_a)^{1/a}$. The strict inequalities
+give $z\to\infty$ at every required step. In each case the resulting
+labelled estimate is $(1+\epsilon)y^P n^{v-P}$ and the passage to
+unlabelled copies divides it by $A$.
+
+\newpage
+\section{The lower bound by independent edges}
+
+Here $D$ can be any fixed $d$-graph on $v$ vertices with $e$ edges.
+Set $P=e/S$ and $A=|\operatorname{Aut} D|$. Take $0<\eta<1/2$.
+For $1\le t\le n$ choose a rational edge probability $p$ satisfying
+\[
+             np^S\le(1-\delta)t,\qquad
+             p^e\ge(1-\eta)(t/n)^P ,
+\]
+with $\delta\in(0,1)$ fixed and sufficiently small depending on
+$\eta,e$. This follows by taking $p/(t/n)^{1/S}$ in a short interval
+strictly below one. The formal probability space uses independent
+uniform finite labels on all subsets and retains a fixed fraction $p$
+of labels (\id{App.random_palette}, \id{App.product_prob}).
+
+
+\paragraph{Controlling all cones.}
+For any list of $S$ distinct $(d-1)$-sets, let $X$ count common
+extensions outside their union. Each candidate requires $S$ different
+edges. Two candidates use disjoint sets of edges because the
+extension vertex is the only vertex outside that union. Thus
+\[
+ \Pr(X\ge t)\le
+ \frac{\mathbb E (1+\delta)^X}{(1+\delta)^t}
+ \le\frac{(1+\delta p^S)^n}{(1+\delta)^t}
+ \le \exp\big(-t(\log(1+\delta)-\delta(1-\delta))\big).
+\]
+The last rate is positive since $\log(1+\delta)\ge\delta/(1+\delta)$.
+There are at most $n^{(d-1)S}$ lists. Hence for $t\ge C\log n$
+with sufficiently large $C$, the total failure probability is at most
+$n^{-e-1}$ (\id{App.avoids_tail}, \id{App.tail_decay}).
+
+\paragraph{Counting after exclusion.}
+An injection preserves all required edges with probability $p^e$.
+Giving no credit to bad draws, the expected number of injections
+is at least
+\[
+                  (n)_v\big(p^e-n^{-e-1}\big).
+\]
+Since $(t/n)^P\ge n^{-e}$, for small enough $\eta$ and all sufficiently
+large $n$ this is at least $(1-\epsilon)t^P n^{v-P}$.
+Restrict to the $d$-sets of a good draw attaining this bound, and
+divide by $A$. The resulting host excludes every cone of the stated
+size (\id{App.random_lower}, \id{Multi.sharp_lower}).
+This argument uses the standard random graph method. Its relevance
+here is the comparison with the upper bound throughout Section 31.
+
+
+
+
+\newpage
+\section{The first transition for multipartite counts}
+
+Write $K(\mathbf u,a)$ for the complete uniform hypergraph with one
+class per entry and edges consisting of one vertex from each class.
+We count copies of $K(b,\mathbf u,a)$ in an $n$-vertex hypergraph
+avoiding $K(s,\mathbf s,t)$. All class sizes except $t$ are fixed
+positive integers. Suppose $1\le b<s\le t\le n$ and every $s_i\ge s$.
+Let $A$ be the order of the automorphism group of the counted pattern.
+Put
+\[
+ V=a+\sum_i u_i,\qquad p=a\prod_i\frac{u_i}{s_i},\qquad
+ P=\frac{bp}{s},\qquad K=(s-1)_b.
+\]
+Suppose $p>s$ and set $\gamma=1-s/p$, $x=t/n^\gamma$.
+Assume that the remaining pairs $(\mathbf u,\mathbf s)$ satisfy
+the test of Section 31 at some $0\le\beta<\gamma$. In detail,
+$u_i\le s_i$ and
+\[
+ (1-\beta)a\prod_{j>i}\frac{u_j}{s_j}\le s_i
+ \qquad\text{whenever }u_i<s_i .
+\]
+This includes empty lists. For $k\ge s-1$ set
+\[
+ \lambda_k=\frac{b(k)_{b-1}}{s(k)_{s-1}},\qquad
+ B_k(x)=(k)_b+\lambda_k\big(x^p-(k)_s\big).
+\]
+
+\paragraph{Uniform bounds.}
+If $F(n,t)$ denotes the maximum number of unlabelled copies, then
+for every $\epsilon>0$, all large $n$ and all $s\le t\le n$,
+\[
+ (1-\epsilon)\max\{K,x^P\}
+ \ \le\ \frac{A F(n,t)}{n^V}\
+ \le\ (1+\epsilon)\inf_{k\in\mathbb Z,\ k\ge s-1} B_k(x).
+\]
+Lean gives the upper inequality for all $k$ with the same cutoff
+(\id{Multi.critical}). In particular, taking $k=s-1$ gives
+$F(n,t)\sim K n^V/A$ when $t=o(n^\gamma)$
+(\id{Multi.below}). For $t/n^\gamma\to\infty$, Section 31 at exponent
+$\gamma$ gives $F(n,t)\sim x^P n^V/A$.
+For constant positive $x$ these estimates can leave a gap. Section 37
+closes it when all the middle sizes match.
+
+\paragraph{Evaluating the infimum.}
+Choose the unique $k\ge s-1$ with $(k)_s\le x^p<(k+1)_s$.
+On this interval $B_k$ is least among all the displayed bounds.
+Indeed it interpolates between $(k)_b$ and $(k+1)_b$ as a function
+of $x^p$, and every other line is at least as large at both endpoints
+by the inequality of Section 36. This observation explains how to
+apply the simultaneous Lean inequalities using just one integer.
+
+
+\newpage
+\section{Two constructions and their normalizations}
+
+\paragraph{Edges through a fixed set.}
+Choose $s-1$ vertices and take all edges meeting this set.
+Every class of the forbidden pattern would contain a vertex outside
+the set. Together these vertices would form a missing edge
+(\id{Multi.star_free}). For the counted pattern, map the first
+class into the chosen set and all other vertices outside it. All
+resulting images of edges are present. This gives at least
+\[
+                 (s-1)_b (n-s+1)_V
+\]
+labelled injections (\id{Multi.star_count}). Dividing by $n^V$
+gives the lower coefficient $K$ up to a factor tending to one,
+independently of $t$ (\id{Multi.centre_lower}).
+
+\paragraph{Independent edges.}
+Whenever $x^P\ge K$, we have $x\ge1$ and thus $t\ge n^\gamma$.
+Since $\gamma>0$, this is eventually enough for the construction of
+Section 33 with any fixed error tolerance. Its labelled main term is
+\[
+                    t^P n^{V+b-P}=x^P n^V,
+\]
+because $\gamma P=P-b$. Choosing one of these two hosts for each $t$
+gives the lower bound of Section 34 with a single cutoff
+(\id{Multi.transition_lower}). Neither construction requires a choice
+of $\beta$.
+
+\paragraph{Symmetries.}
+The factor $A$ counts all automorphisms. Permuting vertices within
+each class always gives a subgroup of order $b!\,a!\prod_i u_i!$
+(\id{Multi.aut_lower}). For positive, pairwise distinct sizes it is
+the full group (\id{Multi.aut_eq}). Indeed two different vertices
+are in the same class exactly when no edge contains them both.
+Every automorphism therefore preserves class sizes, and distinct
+sizes force each class to be preserved. For repeated sizes the
+statement of Section 34 keeps the full divisor $A$.
+
+\paragraph{An example.}
+For $K(1,2,3)$ against $K(2,2,t)$ we have $A=12$, $V=5$, $p=3$,
+$P=3/2$ and $\gamma=1/3$. Thus $F(n,t)\sim n^5/12$ for
+$2\le t=o(n^{1/3})$. At $x=1$ the lower coefficient in Section 34
+is one and the line $k=1$ gives $3/2$. See \id{critical_three},
+\id{critical_symmetry} and \id{below_three} in \id{Checks.lean}.
+
+
+\newpage
+\section{An upper bound from integer extension degrees}
+
+Let $f$ range over labelled injections of the remaining $V$ vertices
+into the host. Write $D_f$ for the number of possible additional
+vertices supplying every required edge through $f$. There are at most
+$n^V$ choices of $f$ and the labelled count sought is $\sum_f(D_f)_b$.
+
+\paragraph{The residual moment.}
+The sum $\sum_f(D_f)_s$ counts copies with the first size raised to
+$s$. Fixing this first list gives a common link avoiding
+$K(\mathbf s,t)$. Take a small $\eta>0$.
+The upper estimate of Section 32 applied in that link requires
+an effective size at least $R n^\beta$ for a suitable fixed $R$.
+Choose an integer $m$ with
+\[
+ R n^\beta\le m\le\min\{1,\eta/(1+\eta)\}n^\gamma .
+\]
+This works for all sufficiently large $n$, since $\beta<\gamma$.
+Use $y=\max\{m,t\}$ in the numerical bound. The base moment
+$(t-1)_a$ is at most $y^a$ and $y\le n$. Summing over the at most
+$n^s$ first lists gives
+\[
+ \sum_f(D_f)_s\le(1+\eta)y^p n^{V-p+s}
+ \le \big((1+\eta)x^p+\eta\big)n^V
+\]
+by $(1-\gamma)p=s$ and $p\ge1$ (\id{Multi.residual}).
+
+\paragraph{Using integrality.}
+The increment of $(m)_j$ at $m$ is $j(m)_{j-1}$ for $j\ge1$.
+Hence the consecutive slopes of the points $((m)_s,(m)_b)$
+from $m=s-1$ onward are the $\lambda_m$ of Section 34.
+They decrease, because the denominator after cancellation contains
+a product of $s-b$ increasing positive factors. Consequently
+\[
+ (m)_b\le (k)_b+\lambda_k\big((m)_s-(k)_s\big)
+ \qquad(m\ge0,\ k\ge s-1).
+\]
+For $m<s-1$ this also follows from the value at $s-1$.
+The intercept is at least $K\ge1$ and $0<\lambda_k\le1$.
+Summation and the residual estimate therefore give an upper bound
+$(1+2\eta) B_k(x)n^V$ for the labelled count, simultaneously in $k$
+(\id{Multi.tangent}, \id{Multi.envelope}, \id{Multi.transition_upper}).
+Taking $2\eta\le\epsilon$ proves the stated estimate.
+
+
+
+
+\newpage
+\section{The entire transition with matching middle classes}
+
+Fix integers $1\le b<s<a$ and a possibly empty list $\mathbf u$
+with each $u_i\ge s$. In Section 34 take $\mathbf s=\mathbf u$.
+For $V=a+\sum_i u_i$ and $A=|\operatorname{Aut} K(b,\mathbf u,a)|$
+one has, uniformly for $s\le t\le n$,
+\[
+ \boxed{\displaystyle
+ \operatorname{ex}\big(n,K(b,\mathbf u,a),K(s,\mathbf u,t)\big)
+  =(1+o(1))\frac{n^V}{A}
+       \max\left\{(s-1)_b,\left(\frac{t}{n^{1-s/a}}\right)^{ab/s}\right\}.}
+\]
+In \id{Multi.matched_window} each error tolerance has one cutoff in
+$n$ for every $t$ in the interval. For instance, \id{window_three} in
+\id{Checks.lean} proves this with $V=5$, $A=12$ for $K(1,2,3)$
+against $K(2,2,t)$. The switch for this example is at $t=n^{1/3}$.
+In general it is at $t=(s-1)_b^{s/(ab)}n^{1-s/a}$.
+
+\paragraph{Reduction to a rectangular relation.}
+The lower estimates of Section 35 apply with $p=a$.
+For the upper estimate fix all middle vertices, in order, and take
+the graph of pairs completing every middle transversal. Its edges
+avoid the fixed vertices. It has no $K_{s,t}$, by the forbidden
+pattern in the original host. There are at most $n^{V-a}$ choices
+of middle vertices. Lean permutes and removes one class at a time
+(\id{Multi.count_perm}, \id{Multi.middle_bound}).
+
+The adjacency relation of the graph has no loops, so every labelled
+biclique in the relation uses disjoint vertex lists
+(\id{Window.graph_count}). It suffices to prove the following
+upper bound. Given at most $n$ rows and exactly $n$ columns, suppose
+any $s$ distinct rows have at most $t$ common columns. The graph
+actually gives at most $t-1$, so this hypothesis suffices.
+Then the number of ordered rectangles on $b$ distinct rows and
+$a$ distinct columns is at most
+\[
+ (1+o(1))n^a\max\left\{(s-1)_b,(t/n^{1-s/a})^{ab/s}\right\}.
+\]
+For fixed $t$ in ordinary graphs the leading term is due to
+\href{https://arxiv.org/abs/2101.08094}{Gerbner and Patk\'os,
+Theorem 1.5(ii)}. The next three sections explain how the two
+terms compete when $t$ varies.
+
+
+\newpage
+\section{Rectangles contained in the high columns}
+
+Put $d=n^{-1/a}$ and $w=\max\{d,(t/n)^{1/s}\}$. The parameter
+$Z=nw^a$ satisfies $Z\ge1$ and $Z^b=\max\{1,(t/n^{1-s/a})^{ab/s}\}$.
+For a constant $L\ge1$ let $H$ be the set of columns of degree at
+least $nw/L+s$. Write $W$ for its complement. We first show that
+the number of rectangles with all columns in $H$ is at most
+\[
+  Z^b n^a\left((|H|/n)^{a(s-b)/s}+\frac{E}{nw}\right)
+\]
+for some $E$ depending only on $L,a,s,b$.
+
+\paragraph{Induction with a changing number of columns.}
+Take at most $n$ rows and $N$ columns of degree at least $nw/L+k$.
+Assume at most $t$ common columns for any $k$ distinct rows, where
+$t\le z w^k$ and $z>0$. For $0\le j<k<a$, the count on $j$ rows
+and $a$ columns is at most
+\[
+ n^j(zw^j)^a\left((N/z)^{a(k-j)/k}+\frac{E_{k,j}}{nw}\right).
+\]
+The case $j=0$ follows from $(N)_a\le N^a$. Also $N\le zL^k$,
+by counting ordered $k$-tuples through each column. For $j>0$ fix
+the first row $i$, discard it and restrict to its $N_i$ columns.
+The hypotheses hold with $k-1,zw$ in place of $k,z$, so
+$f_i=N_i/(zw)\le L^{k-1}$ (\id{Window.cols_bound}).
+
+\paragraph{Summing the induction.}
+Put $q=a(k-j)/(k-1)\ge1$ and $M=(N/z)^{1-1/k}$.
+The rectangular edge bound on any subset $U$ of rows gives
+\[
+ \sum_{i\in U} N_i\le |U|t^{1/k}N^{1-1/k}+kN,\qquad
+ \sum_i (f_i-M)_+\le kL^k/w.
+\]
+For the second inequality take $U=\{i:f_i>M\}$. The increase of
+the $q$-th power from $M$ to $f_i>M$ is at most
+$qL^{(k-1)(q-1)}(f_i-M)$. Thus $\sum_i f_i^q\le nM^q+O(1/w)$.
+Since $M^q=(N/z)^{a(k-j)/k}$, summation of the child bounds proves
+the induction (\id{Window.dense_bound}). Set $k=s,j=b,z=n,N=|H|$.
+
+
+\newpage
+\section{Tuples meeting a low column}
+
+Call a row large if its degree exceeds both $2nw$ and $n/L$.
+Write $U$ for the set of large rows. The sum of the degrees of
+\emph{all} rows with degree above $2nw$ is at most $2sn$. Indeed,
+on this set the first term of the edge bound in Section 38 is at
+most half the sum. Hence $|U|\le2sL$ (\id{Window.large_card}).
+
+For an ordered injection $g$ of $a$ columns let $m_g$ be its common
+row count if the tuple meets $W$, and zero otherwise. Put
+$j_g=\min\{m_g,s-1\}$ when all columns are in $W$, and zero
+otherwise. Thus
+\[
+            \sum_g (j_g)_b\le (s-1)_b|W|^a .
+\]
+To estimate $\sum_g(m_g-j_g)$ we count incidences with rows. The
+proof of \id{Window.low_difference} separates three contributions.
+
+\paragraph{Rows outside $U$.}
+For degree at most $2nw$, mark a position in $W$, count the
+incidences with that column, and allow repeats in the other
+positions. The total is at most
+\[
+                a(2nw)^{a-1} n(nw/L+s).
+\]
+For degree above $2nw$ and at most $n/L$, the sum of degrees
+gives the bound $2asn(n/L)^{a-1}$.
+Both estimates are included in \id{Window.small_cost}.
+
+\paragraph{Large rows on mixed tuples.}
+Mark a position in $H$. Every row has at most $nwL^{s-1}$
+neighbours in $H$ by Section 38. Since the other positions have at
+most $n$ choices each, this contributes at most $2sLa(nwL^{s-1})n^{a-1}$
+by \id{Window.large_cost}.
+
+\paragraph{Large rows on tuples inside $W$.}
+If there are $m$ such rows through a tuple, the excess above
+$s-1$ is at most $(m)_s$. Sum first over ordered $s$-tuples in
+$U$. Each has at most $t$ common columns, so this last cost is
+at most $(2sL)^st^a$ (\id{Window.row_moment}).
+
+Dividing by $Zn^a$, the sum of all four costs is at most
+$C/L+B_Ld$. Indeed $1/(nw)\le d$, $w/Z\le d$ and
+$(t/n)^a/Z\le1/n\le d$. The constants are explicit in
+\id{Window.budget}, with $C$ independent of $L$.
+
+
+\newpage
+\section{Closing the transition}
+
+\paragraph{From excess to rectangles.}
+Write $\delta=C/L+B_Ld$ as in Section 39. Counting first on ordered
+$s$-tuples of rows gives
+\[
+ \sum_g(m_g)_s\le n^s t^a\le Z^s n^a .
+\]
+Fix $R\ge2s$. If $m_g\le RZ$, each increment in $(m)_b$
+up to $m_g$ is at most $b(RZ)^{b-1}$. If $m_g>RZ$, the last
+$s-b$ factors in $(m_g)_s$ are at least $RZ/2$. Thus
+\[
+ (m_g)_b\le (j_g)_b+
+    b(RZ)^{b-1}(m_g-j_g)+(2/(RZ))^{s-b}(m_g)_s .
+\]
+Summing yields
+\[
+ \sum_g(m_g)_b
+ \le (s-1)_b |W|^a+
+      \left(bR^{b-1}\delta+(2/R)^{s-b}\right)Z^b n^a .
+\]
+This step uses $b<s$ essentially (\id{Window.truncated_sum}).
+
+\paragraph{Order of choices.}
+For any error tolerance $\epsilon>0$ first choose $R$ to control
+$(2/R)^{s-b}$, then $L$ to control $bR^{b-1}C/L$. Finally make
+$n$ large enough that $(bR^{b-1}B_L+E)d$ fits the remaining budget.
+This also controls the error in Section 38 since $1/(nw)\le d$.
+All choices work simultaneously for $0\le t\le n$ in the rectangular
+upper estimate (\id{Window.tune}, \id{Window.weight}).
+
+
+\paragraph{Combining the two contributions.}
+Put $\alpha=|W|/n$ and $p=a(s-b)/s>1$. The labelled count
+divided by $n^a$ is at most
+\[
+         (s-1)_b\alpha^a+Z^b(1-\alpha)^p+\epsilon Z^b .
+\]
+This is the more precise conclusion of \id{Window.split_sharp}.
+Since $\alpha^a+(1-\alpha)^p\le1$ and $(s-1)_b\ge1$, the result is
+at most $(1+\epsilon)\max\{(s-1)_b,(t/n^{1-s/a})^{ab/s}\}$.
+This proves the rectangular estimate (\id{Window.upper}). The link
+argument and lower constructions of Sections 35 and 37 now give
+both bounds for copies, with their full symmetry factor.
+
+\clearpage
+\section{Reading the formal statements}
+Run \id{lake env lean Statements.lean} in the \id{lean} directory to display
+the results in the order of the article. The declarations below are in
+\id{Thresholds.Paper}. Sections 1--20 of this supplement explain the proofs
+of the numbered results. The subsequent sections also treat extensions.
+
+\paragraph{Uniformity and the two graph problems.}
+In \id{matrix} and \id{ordinary} the positive tolerance is chosen first.
+A single cutoff $X$ then works for all the displayed parameters with
+$n^{1/s}\ge X$. Rows and columns have distinct types in the first problem.
+In the second problem a simple graph on one vertex set excludes both
+orientations. The two injections need no disjointness premise since a
+shared vertex would require a loop. In \id{partite} the injections respect
+each of the first $d-1$ parts, and the last part supplies the apices.
+
+\paragraph{The integer in the colouring theorem.}
+The declaration \id{productBound} writes out both branches of $L_d(S)$,
+including the floor. The least terminal degrees are characterized in
+\id{terminal}. In \id{colouring}, once $d$ is fixed, the cutoff for $q$
+is independent of $S$. The colouring is a single function on the $d$-sets.
+The list of distinct $(d-1)$-sets and all prescribed colours are quantified
+after this function. The relative error in the vertex count is at most
+$2/\sqrt q$.
+
+\paragraph{Excluding copies and counting images.}
+In \id{extremal} and \id{copies} a single uniform host avoids every
+admissible base of $S$ edges. An image records both its vertex set and its
+edge family, so that isolated vertices are retained. Extra host edges are
+allowed. The declaration \id{diagonal_least} proves existence and minimality
+of the diagonal forcing order before \id{diagonal} bounds it.
+The declarations \id{clique_order} and \id{off_diagonal} bound a maximum
+and a least order, respectively.
+
+\paragraph{Geometry and flags.}
+The dimension hypothesis of \id{intersection_exact} is equality of Krull
+dimension over the algebraic closure. The origin lies on the auxiliary cone,
+so the height bound gives the required reverse inequality in
+\id{good_iff_exact}. In \id{barrier_literal} the ideal of the point must be
+a minimal prime for every selection of $s$ equations. This local condition
+is essential. The bound in \id{flag_count} includes all positive lengths.
+For $\ell<4$, total isotropy forces $\dim V\le\lfloor\ell/2\rfloor$.
+Thus the only possible flag has both spaces equal to the line of constants.
+For $\ell\ge100$ the formal bound uses $9.05\ell^{3/2}$.
+In \id{clean_uniform}, under the field and size assumptions of Section 6,
+one may take $Q=\lfloor(36/\epsilon)^2\rfloor+1$. For $q\ge Q$ the failure
+probability is less than $\epsilon$ and success gives relative size error
+at most $\epsilon$.
+
+\medskip
+\noindent\small The files \id{README.md} and \id{Checks.lean} give reproduction commands
+and dependency checks. AI assisted the mathematical work, formalization and writing.
+\end{document}
+

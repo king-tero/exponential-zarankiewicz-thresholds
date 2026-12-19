@@ -1,0 +1,5 @@
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: stats: phases: parse 0.0s (index 0.0s), check 0.0s
+con-leche: stats: check pool: 0.053s wall, 64 workers, 2033 records, busy 0.797s (23.2%); tail 0.009s after the last start, 24 busy then, 0.084s worker-time in it (13.6%)
+con-leche: stats: peak RSS 0.19 GiB
+con-leche: accepted 2032 declarations (--verified)

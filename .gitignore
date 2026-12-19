@@ -1,0 +1,15 @@
+lean/.lake/
+build/
+lean/build/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+thresholds.log
+supplement.log
