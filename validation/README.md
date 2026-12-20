@@ -1,6 +1,6 @@
 # External proof checks for R24.3
 
-**Bernardo Quintero** · 19 December 2026 · [Español](LEEME.md)
+**Bernardo Quintero** · 19 December 2026
 
 Three external checkers accepted the proof export. It covers the [501 named theorems](targets.txt) in the axiom checks of R24.3 and their dependencies, including the statements corresponding to the twelve numbered results of the article. The export contains proof bodies for every target. The only declared axioms are `propext`, `Classical.choice` and `Quot.sound`. The [printed statements](report/statements.txt) and the article's guide on page 18 are useful for checking what these theorems say.
 

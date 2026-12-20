@@ -1,6 +1,6 @@
 # Formal proofs for smaller exponential thresholds
 
-**Bernardo Quintero** · 19 December 2026 · [Article](../thresholds.pdf) · [Mathematical supplement](supplement.pdf) · [Spanish guide](LEEME.md)
+**Bernardo Quintero** · 19 December 2026 · [Article](../thresholds.pdf) · [Mathematical supplement](supplement.pdf)
 
 Lean proves **Theorems 1–3 and 12, Lemmas 5, 6 and 8–11 and Corollaries 4 and 7** of the article, together with the numerical estimates described below. It proves the affine component bound and weighted finite-set bound in Lemma 6 over an algebraically closed field of any characteristic. The supplement explains the changes of argument. In particular the flag count holds in arbitrary characteristic under $q>2\ell$ and the error for $\ell\ge100$ can be reduced from $9.6\ell^{3/2}$ to $9.05\ell^{3/2}$. This strengthening applies to the flag count. The random intersection estimate holds for fields of size $q\ge5$, including fields of characteristic two and three.
 

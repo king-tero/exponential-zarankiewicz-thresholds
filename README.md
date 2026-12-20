@@ -1,10 +1,10 @@
 # Smaller exponential thresholds for Zarankiewicz, Turán and multicolour Ramsey numbers
 
-**Bernardo Quintero** · 19 December 2026 · [Contact](mailto:bernardo.quintero@gmail.com)
+**Bernardo Quintero** · 19 December 2026
 
 [![Verify proofs and checks](https://github.com/king-tero/exponential-zarankiewicz-thresholds/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/exponential-zarankiewicz-thresholds/actions/workflows/verify.yml)
 
-[Paper](thresholds.pdf) · [LaTeX source](thresholds.tex) · [Integer comparisons](finite.py) · [Algebraic checks](verify24.py) · [Guía en español](LEEME.md)
+[Paper](thresholds.pdf) · [LaTeX source](thresholds.tex) · [Integer comparisons](finite.py) · [Algebraic checks](verify24.py)
 
 [Lean proofs](lean/README.md) · [Mathematical supplement](lean/supplement.pdf) · [External kernel validation](validation/README.md)
 
