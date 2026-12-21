@@ -3,6 +3,9 @@
 **Bernardo Quintero** · 19 December 2026
 
 [![Verify proofs and checks](https://github.com/king-tero/exponential-zarankiewicz-thresholds/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/exponential-zarankiewicz-thresholds/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25502630.svg)](https://doi.org/10.5281/zenodo.25502630)
+
+**DOI:** [`10.5281/zenodo.25502630`](https://doi.org/10.5281/zenodo.25502630) · **certXiv:** [certxiv:2612.00154](https://certxiv.org/abs/certxiv:2612.00154) · **AIRR:** [`ARR-2026-7HMACE4EYZ8CK9DM`](https://airr.science/papers/ARR-2026-7HMACE4EYZ8CK9DM/) · **Author:** Bernardo Quintero ([ORCID: 0009-0001-4667-150X](https://orcid.org/0009-0001-4667-150X))
 
 [Paper](thresholds.pdf) · [LaTeX source](thresholds.tex) · [Integer comparisons](finite.py) · [Algebraic checks](verify24.py)
 

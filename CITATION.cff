@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this research, Lean 4 formalization, or verification suite, please cite the archived paper below."
+type: software
+title: "Smaller exponential thresholds for Zarankiewicz, Turán and multicolour Ramsey numbers"
+authors:
+  - family-names: "Quintero"
+    given-names: "Bernardo"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0001-4667-150X"
+repository-code: "https://github.com/king-tero/exponential-zarankiewicz-thresholds"
+url: "https://doi.org/10.5281/zenodo.25502630"
+doi: "10.5281/zenodo.25502630"
+license: "Apache-2.0"
+date-released: "2026-12-21"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Quintero"
+      given-names: "Bernardo"
+      affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0001-4667-150X"
+  title: "Smaller exponential thresholds for Zarankiewicz, Turán and multicolour Ramsey numbers"
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25502630"
+  url: "https://doi.org/10.5281/zenodo.25502630"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.25502630"
+      description: "DataCite / Zenodo archival DOI"
+    - type: other
+      value: "certxiv:2612.00154"
+      description: "certXiv publication (https://certxiv.org/abs/certxiv:2612.00154)"
+    - type: url
+      value: "https://airr.science/papers/ARR-2026-7HMACE4EYZ8CK9DM/"
+      description: "AIRR.SCIENCE record (ARR-2026-7HMACE4EYZ8CK9DM)"
